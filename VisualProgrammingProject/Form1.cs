@@ -5,6 +5,7 @@ namespace VisualProgrammingProject
         public Form1()
         {
             InitializeComponent();
+            InitializeModule4Launcher();
         }
     }
 }
