@@ -8,9 +8,9 @@ using System.Windows.Forms;
 using VisualProgrammingProject.Forms;
 using VisualProgrammingProject.Models;
 
-namespace VisualProgrammingProject
+namespace VisualProgrammingProject.Forms
 {
-    public class FrmMainAdmin : Form
+    public partial class FrmMainAdmin : Form
     {
         public FrmMainAdmin()
         {

@@ -9,10 +9,12 @@ using System.Windows.Forms;
 using VisualProgrammingProject.DAL;
 using VisualProgrammingProject.Models;
 
-namespace VisualProgrammingProject
+namespace VisualProgrammingProject.Forms
 {
-    public class FrmMainTenant : Form
+    public partial class FrmMainTenant : Form
     {
+        private int selectedContractID;
+        private string selectedSignatureStatus = "";
         DataGridView dgvContracts = new DataGridView();
 
         public FrmMainTenant()
@@ -43,6 +45,18 @@ namespace VisualProgrammingProject
                 DataGridViewAutoSizeColumnsMode.Fill;
             dgvContracts.AllowUserToAddRows = false;
 
+            dgvContracts.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dgvContracts.MultiSelect = false;
+            dgvContracts.CellClick += DgvContracts_CellClick;
+
+            Button btnSign = new Button
+            {
+                Text = "Ký hợp đồng",
+                Location = new Point(165, 395),
+                Size = new Size(140, 35)
+            };
+            btnSign.Click += BtnSign_Click;
+
             Button btnLogout = new Button()
             {
                 Text = "Đăng xuất",
@@ -54,8 +68,39 @@ namespace VisualProgrammingProject
 
             Controls.AddRange(new Control[]
             {
-                lblTitle, lblUser, dgvContracts, btnLogout
+                lblTitle, lblUser, dgvContracts, btnLogout, btnSign
             });
+
+            LoadContracts();
+        }
+
+        private void DgvContracts_CellClick(object? sender, DataGridViewCellEventArgs e)
+        {
+            if (e.RowIndex < 0) return;
+
+            var row = dgvContracts.Rows[e.RowIndex];
+            selectedContractID = Convert.ToInt32(row.Cells["ContractID"].Value);
+            selectedSignatureStatus =
+                row.Cells["SignatureStatus"].Value?.ToString() ?? "";
+        }
+
+        private void BtnSign_Click(object? sender, EventArgs e)
+        {
+            if (selectedContractID <= 0)
+            {
+                MessageBox.Show("Vui lòng chọn hợp đồng.");
+                return;
+            }
+
+            if (!selectedSignatureStatus.Equals(
+                    "Pending", StringComparison.OrdinalIgnoreCase))
+            {
+                MessageBox.Show("Hợp đồng này không ở trạng thái chờ ký.");
+                return;
+            }
+
+            using var form = new FrmContractSigning(selectedContractID);
+            form.ShowDialog();
 
             LoadContracts();
         }
@@ -68,7 +113,8 @@ namespace VisualProgrammingProject
                          C.StartDate,
                          C.EndDate,
                          C.RentPrice,
-                         C.Status
+                         C.Status,
+                         C.SignatureStatus
                   FROM Contracts C
                   JOIN Rooms R ON C.RoomID = R.RoomID
                   WHERE C.TenantID = @TenantID

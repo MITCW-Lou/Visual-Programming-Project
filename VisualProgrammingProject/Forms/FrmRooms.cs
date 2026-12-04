@@ -8,9 +8,9 @@ using System.Text;
 using System.Windows.Forms;
 using VisualProgrammingProject.DAL;
 
-namespace VisualProgrammingProject
+namespace VisualProgrammingProject.Forms
 {
-    public class FrmRooms : Form
+    public partial class FrmRooms : Form
     {
         TextBox txtRoomName = new TextBox();
         TextBox txtFloor = new TextBox();
