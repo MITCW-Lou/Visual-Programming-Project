@@ -11,9 +11,9 @@ using VisualProgrammingProject.Forms;
 using VisualProgrammingProject.Helpers;
 using VisualProgrammingProject.Models;
 
-namespace VisualProgrammingProject
+namespace VisualProgrammingProject.Forms
 {
-    public class FrmLogin : Form
+    public partial class FrmLogin : Form
     {
         TextBox txtUsername = new TextBox();
         TextBox txtPassword = new TextBox();

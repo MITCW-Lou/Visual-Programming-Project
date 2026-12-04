@@ -9,9 +9,9 @@ using System.Windows.Forms;
 using VisualProgrammingProject.DAL;
 using VisualProgrammingProject.Models;
 
-namespace VisualProgrammingProject
+namespace VisualProgrammingProject.Forms
 {
-    public class FrmMainTenant : Form
+    public partial class FrmMainTenant : Form
     {
         DataGridView dgvContracts = new DataGridView();
 
