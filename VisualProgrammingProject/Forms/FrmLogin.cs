@@ -13,7 +13,7 @@ using VisualProgrammingProject.Models;
 
 namespace VisualProgrammingProject
 {
-    public class FrmLogin : Form
+    public partial class FrmLogin : Form
     {
         TextBox txtUsername = new TextBox();
         TextBox txtPassword = new TextBox();

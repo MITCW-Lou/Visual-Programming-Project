@@ -1,4 +1,4 @@
-﻿namespace VisualProgrammingProject.Forms
+﻿namespace VisualProgrammingProject
 {
     partial class FrmMainTenant
     {
