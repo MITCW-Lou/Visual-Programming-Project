@@ -2,9 +2,11 @@ namespace VisualProgrammingProject;
 internal static class Program
 {
     [STAThread]
-    static void Main()
+    static void Main(string[] args)
     {
         ApplicationConfiguration.Initialize();
-        Application.Run(new Form1());
+        var preview = Preview.PreviewApplication.CreateAsync().GetAwaiter().GetResult();
+        if (args.Contains("--demo-admin")) preview.Store.Login("admin", "Admin@123");
+        Application.Run(new Preview.PreviewShell(preview));
     }
 }

@@ -119,6 +119,23 @@ internal sealed class EditorDialog : Form
         fields.Controls.Add(input, 1, row);
     }
     public string Value(string key) => inputs[key].Text;
+    internal void ChoiceField(string key, string label, IEnumerable<Choice> choices, object? selected = null)
+    {
+        var box = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
+        foreach (var choice in choices) box.Items.Add(choice);
+        if (box.Items.Count > 0) box.SelectedIndex = 0;
+        if (selected != null) Ui.Select(box, selected);
+        Add(key, label, box);
+    }
+    public int IdValue(string key) => Ui.Selected<int>((ComboBox)inputs[key]) ?? throw new ArgumentException("Vui lòng chọn " + inputs[key].AccessibleName);
+    public void NumberField(string key, string label, decimal value, decimal max = 1000000000)
+        => Add(key, label, new NumericUpDown { Minimum = 0, Maximum = max, Value = value, ThousandsSeparator = true });
+    public decimal NumberValue(string key) => ((NumericUpDown)inputs[key]).Value;
+    public void DateField(string key, string label, DateTime value)
+        => Add(key, label, new DateTimePicker { Format = DateTimePickerFormat.Custom, CustomFormat = "dd/MM/yyyy", Value = value });
+    public DateTime DateValue(string key) => ((DateTimePicker)inputs[key]).Value.Date;
+    public void PasswordField(string key, string label)
+        => Add(key, label, new TextBox { UseSystemPasswordChar = true, MaxLength = 100 });
     public T EnumValue<T>(string key) where T : struct => Ui.Selected<T>((ComboBox)inputs[key])!.Value;
     public void OnSave(Func<Task> save)
     {
