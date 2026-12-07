@@ -1,4 +1,4 @@
-﻿namespace VisualProgrammingProject.Forms
+namespace VisualProgrammingProject.Forms
 {
     partial class FrmMainAdmin
     {

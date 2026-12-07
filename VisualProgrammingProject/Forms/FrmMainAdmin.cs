@@ -1,9 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
+﻿
+using System;
 using System.Drawing;
-using System.Text;
 using System.Windows.Forms;
 using VisualProgrammingProject.Forms;
 using VisualProgrammingProject.Models;
@@ -15,7 +12,7 @@ namespace VisualProgrammingProject.Forms
         public FrmMainAdmin()
         {
             Text = "Trang quản trị - Smart Boarding House";
-            Size = new Size(650, 420);
+            Size = new Size(650, 490);
             StartPosition = FormStartPosition.CenterScreen;
 
             Label lblTitle = new Label()
@@ -54,26 +51,37 @@ namespace VisualProgrammingProject.Forms
                 Size = new Size(280, 40)
             };
 
+            Button btnLaundry = new Button()
+            {
+                Text = "Quản lý máy giặt",
+                Location = new Point(180, 310),
+                Size = new Size(280, 40)
+            };
+
             Button btnLogout = new Button()
             {
                 Text = "Đăng xuất",
-                Location = new Point(180, 315),
+                Location = new Point(180, 375),
                 Size = new Size(280, 35)
             };
 
             btnRooms.Click += (s, e) => new FrmRooms().ShowDialog();
             btnTenants.Click += (s, e) => new FrmTenants().ShowDialog();
             btnContracts.Click += (s, e) => new FrmContracts().ShowDialog();
+            btnLaundry.Click += (s, e) => new FrmLaundry().ShowDialog();
 
             btnLogout.Click += (s, e) => Close();
 
             Controls.AddRange(new Control[]
             {
-                lblTitle, lblUser,
-                btnRooms, btnTenants,
-                btnContracts, btnLogout
+                lblTitle,
+                lblUser,
+                btnRooms,
+                btnTenants,
+                btnContracts,
+                btnLaundry,
+                btnLogout
             });
         }
     }
 }
-
