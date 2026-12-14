@@ -1,3 +1,8 @@
+﻿using VisualProgrammingProject.Presentation;
+using Button = VisualProgrammingProject.Presentation.AppButton;
+using TextBox = VisualProgrammingProject.Presentation.AppTextBox;
+using ComboBox = VisualProgrammingProject.Presentation.AppComboBox;
+using DataGridView = Guna.UI2.WinForms.Guna2DataGridView;
 using VisualProgrammingProject.Modules.Module4.Forms;
 
 namespace VisualProgrammingProject.Preview;
@@ -25,7 +30,8 @@ public sealed class PreviewRoomsForm : ModuleListForm
             Occupancy = store.Contracts.Count(c => c.RoomId == x.Id && c.Active && c.Start <= DateTime.Today && c.End >= DateTime.Today), Status = x.Maintenance ? "Bảo trì" : "Hoạt động" }));
         return Task.CompletedTask;
     }
-    private async Task EditAsync(int? id)
+    private Task EditAsync(int? id) => EditRoomAsync(id, this);
+    internal async Task EditRoomAsync(int? id, IWin32Window owner)
     {
         var old = store.Rooms.Find(x => x.Id == id); using var edit = new EditorDialog("Thông tin phòng");
         edit.TextField("name", "Tên phòng", old?.Name ?? ""); edit.NumberField("price", "Giá / tháng", old?.Price ?? 3000000);
@@ -33,7 +39,7 @@ public sealed class PreviewRoomsForm : ModuleListForm
         edit.NumberField("floor", "Tầng", old?.Floor ?? 1, 100); edit.NumberField("area", "Diện tích (m²)", old?.Area ?? 20, 10000);
         edit.ChoiceField("state", "Trạng thái", [new(0, "Hoạt động"), new(1, "Bảo trì")], old?.Maintenance == true ? 1 : 0);
         edit.OnSave(() => { store.SaveRoom(id, edit.Value("name"), edit.NumberValue("price"), (int)edit.NumberValue("capacity"), edit.IdValue("state") == 1, (int)edit.NumberValue("floor"), edit.NumberValue("area")); return Task.CompletedTask; });
-        if (edit.ShowDialog(this) == DialogResult.OK) await RefreshAsync();
+        if (edit.ShowDialog(owner) == DialogResult.OK) await RefreshAsync();
     }
     private async Task DeleteAsync()
     {

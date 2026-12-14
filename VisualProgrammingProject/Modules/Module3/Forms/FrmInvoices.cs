@@ -1,3 +1,8 @@
+﻿using VisualProgrammingProject.Presentation;
+using Button = VisualProgrammingProject.Presentation.AppButton;
+using TextBox = VisualProgrammingProject.Presentation.AppTextBox;
+using ComboBox = VisualProgrammingProject.Presentation.AppComboBox;
+using DataGridView = Guna.UI2.WinForms.Guna2DataGridView;
 using VisualProgrammingProject.Modules.Module3.Helpers;
 using VisualProgrammingProject.Modules.Module3.Models;
 using VisualProgrammingProject.Modules.Module3.Repositories.Mock;
@@ -156,7 +161,7 @@ public sealed class FrmInvoices : ModuleListForm
     }
 }
 
-internal sealed class InvoiceEditorDialog : Form
+internal sealed class InvoiceEditorDialog : ThemedForm
 {
     private readonly InvoiceService service;
     private readonly Invoice? editing;
@@ -173,7 +178,7 @@ internal sealed class InvoiceEditorDialog : Form
     private readonly NumericUpDown serviceFeeInput = MoneyBox(0, 10_000_000, 10_000);
     private readonly DateTimePicker dueDatePicker = new() { Format = DateTimePickerFormat.Short, Dock = DockStyle.Fill };
     private readonly TextBox notesBox = new() { Multiline = true, Height = 64, MaxLength = 300, Dock = DockStyle.Fill, ScrollBars = ScrollBars.Vertical };
-    private readonly Label previewLabel = new() { AutoSize = true, Font = new Font("Segoe UI", 10, FontStyle.Bold), ForeColor = Color.FromArgb(29, 78, 216), Padding = new Padding(4) };
+    private readonly Label previewLabel = new() { AutoSize = true, Font = AppTheme.Font("Segoe UI", 10, FontStyle.Bold), ForeColor = Color.FromArgb(29, 78, 216), Padding = new Padding(4) };
     private readonly Label errorLabel = new() { AutoSize = true, ForeColor = Color.Firebrick, Padding = new Padding(4) };
 
     public InvoiceEditorDialog(InvoiceService service, IReadOnlyList<TenantRoomInfo> contracts, Invoice? editing)
@@ -184,7 +189,7 @@ internal sealed class InvoiceEditorDialog : Form
         Size = new Size(700, 690);
         MinimumSize = new Size(620, 620);
         StartPosition = FormStartPosition.CenterParent;
-        Font = new Font("Segoe UI", 10);
+        Font = AppTheme.Font("Segoe UI", 10);
 
         foreach (var c in contracts)
             contractBox.Items.Add(new Choice(c.TenantId, $"{c.RoomNumber} - {c.TenantName} ({DisplayText.Currency(c.MonthlyRoomPrice)}/tháng)"));

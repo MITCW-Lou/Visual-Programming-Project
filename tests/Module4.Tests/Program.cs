@@ -1,3 +1,5 @@
+﻿using Button = VisualProgrammingProject.Presentation.AppButton;
+using TextBox = VisualProgrammingProject.Presentation.AppTextBox;
 using VisualProgrammingProject.Modules.Module4;
 using VisualProgrammingProject.Modules.Module4.Forms;
 using VisualProgrammingProject.Modules.Module4.Helpers;

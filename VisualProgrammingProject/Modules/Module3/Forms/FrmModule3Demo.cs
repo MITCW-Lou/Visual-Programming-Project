@@ -1,10 +1,15 @@
+﻿using VisualProgrammingProject.Presentation;
+using Button = VisualProgrammingProject.Presentation.AppButton;
+using TextBox = VisualProgrammingProject.Presentation.AppTextBox;
+using ComboBox = VisualProgrammingProject.Presentation.AppComboBox;
+using DataGridView = Guna.UI2.WinForms.Guna2DataGridView;
 using VisualProgrammingProject.Modules.Module3.Helpers;
 using VisualProgrammingProject.Modules.Module3.Models;
 
 namespace VisualProgrammingProject.Modules.Module3.Forms;
 
 // Màn hình chuyển đổi tài khoản mô phỏng để test phân quyền và 4 Form của Module 3.
-public sealed class FrmModule3Demo : Form
+public sealed class FrmModule3Demo : ThemedForm
 {
     public FrmModule3Demo(Module3Composition module, MockCurrentUserContext context)
     {
@@ -12,7 +17,7 @@ public sealed class FrmModule3Demo : Form
         Size = new Size(880, 620);
         MinimumSize = new Size(760, 520);
         StartPosition = FormStartPosition.CenterParent;
-        Font = new Font("Segoe UI", 11);
+        Font = AppTheme.Font("Segoe UI", 11);
 
         var layout = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(28), ColumnCount = 1, RowCount = 5 };
         layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 58));
@@ -24,7 +29,7 @@ public sealed class FrmModule3Demo : Form
         layout.Controls.Add(new Label
         {
             Text = "Quản lý nhà trọ - Module 3 (Tài chính)",
-            Font = new Font("Segoe UI", 21, FontStyle.Bold),
+            Font = AppTheme.Font("Segoe UI", 21, FontStyle.Bold),
             Dock = DockStyle.Fill
         }, 0, 0);
 
@@ -60,7 +65,7 @@ public sealed class FrmModule3Demo : Form
             });
             button.Dock = DockStyle.Fill;
             button.Margin = new Padding(8);
-            button.Font = new Font("Segoe UI", 12, FontStyle.Bold);
+            button.Font = AppTheme.Font("Segoe UI", 12, FontStyle.Bold);
             actions.Controls.Add(button, col, row);
         }
 

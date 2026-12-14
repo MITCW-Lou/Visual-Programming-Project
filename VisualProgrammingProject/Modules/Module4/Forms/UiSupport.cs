@@ -1,3 +1,8 @@
+﻿using VisualProgrammingProject.Presentation;
+using Button = VisualProgrammingProject.Presentation.AppButton;
+using TextBox = VisualProgrammingProject.Presentation.AppTextBox;
+using ComboBox = VisualProgrammingProject.Presentation.AppComboBox;
+using DataGridView = Guna.UI2.WinForms.Guna2DataGridView;
 using VisualProgrammingProject.Modules.Module4.Helpers;
 
 namespace VisualProgrammingProject.Modules.Module4.Forms;
@@ -45,14 +50,14 @@ internal static class Ui
     }
     public static void Detail(IWin32Window owner, string title, string body)
     {
-        using var dialog = new Form { Text = title, Size = new Size(650, 520), MinimumSize = new Size(450, 350), StartPosition = FormStartPosition.CenterParent };
-        var text = new TextBox { Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical, Dock = DockStyle.Fill, Text = body, Font = new Font("Segoe UI", 11), BackColor = Color.White };
+        using var dialog = new ThemedForm { Text = title, Size = new Size(650, 520), MinimumSize = new Size(450, 350), StartPosition = FormStartPosition.CenterParent };
+        var text = new TextBox { Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical, Dock = DockStyle.Fill, Text = body, Font = AppTheme.Font("Segoe UI", 11), BackColor = Color.White };
         dialog.Controls.Add(text);
         dialog.ShowDialog(owner);
     }
 }
 
-public abstract class ModuleListForm : Form
+public abstract class ModuleListForm : ThemedForm
 {
     protected readonly DataGridView Grid = new()
     {
@@ -66,13 +71,13 @@ public abstract class ModuleListForm : Form
     protected ModuleListForm(string title)
     {
         Text = title; Size = new Size(1100, 700); MinimumSize = new Size(850, 560);
-        StartPosition = FormStartPosition.CenterParent; Font = new Font("Segoe UI", 10);
+        StartPosition = FormStartPosition.CenterParent; Font = AppTheme.Font("Segoe UI", 10);
         var layout = new TableLayoutPanel { Dock = DockStyle.Fill, RowCount = 4, ColumnCount = 1, Padding = new Padding(16) };
         layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 48));
         layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 100));
         layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 30));
-        layout.Controls.Add(new Label { Text = title, Dock = DockStyle.Fill, Font = new Font("Segoe UI", 18, FontStyle.Bold) }, 0, 0);
+        layout.Controls.Add(new Label { Text = title, Dock = DockStyle.Fill, Font = AppTheme.Font("Segoe UI", 18, FontStyle.Bold) }, 0, 0);
         layout.Controls.Add(Toolbar, 0, 1); layout.Controls.Add(Grid, 0, 2); layout.Controls.Add(count, 0, 3);
         Controls.Add(layout);
     }
@@ -89,22 +94,22 @@ public abstract class ModuleListForm : Form
     }
 }
 
-internal sealed class EditorDialog : Form
+internal sealed class EditorDialog : ThemedForm
 {
-    private readonly TableLayoutPanel fields = new() { Dock = DockStyle.Top, AutoSize = true, ColumnCount = 2, Padding = new Padding(12) };
+    private readonly TableLayoutPanel fields = new() { Dock = DockStyle.Top, AutoSize = true, ColumnCount = 1, Padding = new Padding(24, 12, 24, 12) };
     private readonly Dictionary<string, Control> inputs = [];
     private readonly Label error = new() { AutoSize = true, ForeColor = Color.Firebrick, MaximumSize = new Size(550, 0), Padding = new Padding(12) };
     public EditorDialog(string title)
     {
         Text = title; Size = new Size(650, 620); MinimumSize = new Size(550, 450); StartPosition = FormStartPosition.CenterParent;
-        Font = new Font("Segoe UI", 10);
-        fields.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 145)); fields.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        Font = AppTheme.Font("Segoe UI", 10);
+        fields.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         var scroll = new Panel { Dock = DockStyle.Fill, AutoScroll = true };
         scroll.Controls.Add(fields); Controls.Add(scroll);
     }
     public void TextField(string key, string label, string value = "", bool multiline = false, int max = 200)
     {
-        var input = new TextBox { Text = value, Multiline = multiline, Height = multiline ? 110 : 30, MaxLength = max, ScrollBars = multiline ? ScrollBars.Vertical : ScrollBars.None };
+        var input = new TextBox { Text = value, Multiline = multiline, Height = multiline ? 110 : 38, MaxLength = max, ScrollBars = multiline ? ScrollBars.Vertical : ScrollBars.None };
         Add(key, label, input);
     }
     public void EnumField<T>(string key, string label, T value) where T : struct, Enum
@@ -116,7 +121,9 @@ internal sealed class EditorDialog : Form
         inputs.Add(key, input); input.Dock = DockStyle.Fill; input.AccessibleName = label;
         int row = fields.RowCount++; fields.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         fields.Controls.Add(new Label { Text = label, AutoSize = true, Padding = new Padding(0, 6, 0, 0) }, 0, row);
-        fields.Controls.Add(input, 1, row);
+        row = fields.RowCount++; fields.RowStyles.Add(new RowStyle(SizeType.Absolute, Math.Max(40, input.Height) + 12));
+        input.Margin = new Padding(0, 2, 0, 10);
+        fields.Controls.Add(input, 0, row);
     }
     public string Value(string key) => inputs[key].Text;
     internal void ChoiceField(string key, string label, IEnumerable<Choice> choices, object? selected = null)
@@ -139,7 +146,7 @@ internal sealed class EditorDialog : Form
     public T EnumValue<T>(string key) where T : struct => Ui.Selected<T>((ComboBox)inputs[key])!.Value;
     public void OnSave(Func<Task> save)
     {
-        var actions = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 60, Padding = new Padding(12), FlowDirection = FlowDirection.RightToLeft };
+        var actions = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 70, Padding = new Padding(20, 12, 20, 12), FlowDirection = FlowDirection.RightToLeft };
         var cancel = new Button { Text = "Hủy", DialogResult = DialogResult.Cancel, AutoSize = true };
         var submit = new Button { Text = "Lưu", AutoSize = true };
         submit.Click += async (_, _) =>
@@ -154,7 +161,7 @@ internal sealed class EditorDialog : Form
             finally { if (!IsDisposed) { submit.Enabled = true; cancel.Enabled = true; } }
         };
         actions.Controls.Add(cancel); actions.Controls.Add(submit); Controls.Add(actions);
-        int row = fields.RowCount++; fields.Controls.Add(error, 0, row); fields.SetColumnSpan(error, 2);
+        int row = fields.RowCount++; fields.Controls.Add(error, 0, row); fields.SetColumnSpan(error, 1);
         CancelButton = cancel;
     }
 }

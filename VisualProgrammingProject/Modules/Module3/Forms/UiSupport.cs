@@ -1,3 +1,8 @@
+﻿using VisualProgrammingProject.Presentation;
+using Button = VisualProgrammingProject.Presentation.AppButton;
+using TextBox = VisualProgrammingProject.Presentation.AppTextBox;
+using ComboBox = VisualProgrammingProject.Presentation.AppComboBox;
+using DataGridView = Guna.UI2.WinForms.Guna2DataGridView;
 using VisualProgrammingProject.Modules.Module3.Helpers;
 
 namespace VisualProgrammingProject.Modules.Module3.Forms;
@@ -115,15 +120,15 @@ internal static class Ui
     public static bool Confirm(IWin32Window owner, string message)
         => MessageBox.Show(owner, message, "Xác nhận", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes;
 
-    public static Panel KpiCard(string title, out Label valueLabel, out Label subtitleLabel, Color accentColor)
+    public static Guna.UI2.WinForms.Guna2Panel KpiCard(string title, out Label valueLabel, out Label subtitleLabel, Color accentColor)
     {
-        var card = new Panel
+        var card = new Guna.UI2.WinForms.Guna2Panel
         {
             Dock = DockStyle.Fill,
             Margin = new Padding(6),
             Padding = new Padding(14, 10, 14, 10),
-            BackColor = Color.FromArgb(248, 250, 252),
-            BorderStyle = BorderStyle.FixedSingle
+            BackColor = Color.Transparent, FillColor = Color.White, BorderRadius = 10,
+            BorderColor = AppTheme.Border, BorderThickness = 1
         };
 
         var strip = new Panel
@@ -148,22 +153,22 @@ internal static class Ui
         {
             Text = title,
             Dock = DockStyle.Fill,
-            Font = new Font("Segoe UI", 9.5f, FontStyle.Bold),
+            Font = AppTheme.Font("Segoe UI", 9.5f, FontStyle.Bold),
             ForeColor = Color.FromArgb(71, 85, 105)
         };
         valueLabel = new Label
         {
             Text = "0 đ",
             Dock = DockStyle.Fill,
-            Font = new Font("Segoe UI", 16f, FontStyle.Bold),
-            ForeColor = accentColor,
+            Font = AppTheme.Font("Segoe UI", 16f, FontStyle.Bold),
+            ForeColor = AppTheme.Text,
             TextAlign = ContentAlignment.MiddleLeft
         };
         subtitleLabel = new Label
         {
             Text = "",
             Dock = DockStyle.Fill,
-            Font = new Font("Segoe UI", 8.5f),
+            Font = AppTheme.Font("Segoe UI", 8.5f),
             ForeColor = Color.FromArgb(100, 116, 139)
         };
 
@@ -171,12 +176,12 @@ internal static class Ui
         stack.Controls.Add(valueLabel, 0, 1);
         stack.Controls.Add(subtitleLabel, 0, 2);
         card.Controls.Add(stack);
-        card.Controls.Add(strip);
+        strip.Dispose();
         return card;
     }
 }
 
-public abstract class ModuleListForm : Form
+public abstract class ModuleListForm : ThemedForm
 {
     protected readonly DataGridView Grid = Ui.Grid();
     protected readonly FlowLayoutPanel Toolbar = new()
@@ -199,7 +204,7 @@ public abstract class ModuleListForm : Form
         Size = new Size(1160, 720);
         MinimumSize = new Size(900, 580);
         StartPosition = FormStartPosition.CenterParent;
-        Font = new Font("Segoe UI", 10);
+        Font = AppTheme.Font("Segoe UI", 10);
 
         var layout = new TableLayoutPanel
         {
@@ -217,7 +222,7 @@ public abstract class ModuleListForm : Form
         {
             Text = title,
             Dock = DockStyle.Fill,
-            Font = new Font("Segoe UI", 18, FontStyle.Bold)
+            Font = AppTheme.Font("Segoe UI", 18, FontStyle.Bold)
         }, 0, 0);
         layout.Controls.Add(Toolbar, 0, 1);
         layout.Controls.Add(Grid, 0, 2);

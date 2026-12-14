@@ -1,10 +1,12 @@
+﻿using Button = VisualProgrammingProject.Presentation.AppButton;
+using TextBox = VisualProgrammingProject.Presentation.AppTextBox;
 using VisualProgrammingProject.Preview;
 using M3 = VisualProgrammingProject.Modules.Module3.Models;
 using M4 = VisualProgrammingProject.Modules.Module4.Models;
 using F3 = VisualProgrammingProject.Modules.Module3.Forms;
 using F4 = VisualProgrammingProject.Modules.Module4.Forms;
 
-internal static class Program
+internal static partial class Program
 {
     private static int checks;
     [STAThread]
@@ -12,8 +14,10 @@ internal static class Program
     {
         try
         {
+            if (args.Contains("--ui") || args.Contains("--modern")) ApplicationConfiguration.Initialize();
             RunAsync().GetAwaiter().GetResult();
             if (args.Contains("--ui")) InspectUi();
+            if (args.Contains("--modern")) InspectModernUi();
             Console.WriteLine($"PASS: {checks} preview checks."); return 0;
         }
         catch (Exception ex) { Console.Error.WriteLine(ex); return 1; }
@@ -101,7 +105,6 @@ internal static class Program
     }
     private static void InspectUi()
     {
-        ApplicationConfiguration.Initialize();
         var app = PreviewApplication.CreateAsync().GetAwaiter().GetResult();
         Directory.CreateDirectory("work/preview-qa");
         void Open(Form form, string name)
