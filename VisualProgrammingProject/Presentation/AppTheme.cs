@@ -8,13 +8,13 @@ namespace VisualProgrammingProject.Presentation;
 public static class AppTheme
 {
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Control, object> styled = new();
-    public static readonly Color Primary = ColorTranslator.FromHtml("#C84768");
-    public static readonly Color Navy = ColorTranslator.FromHtml("#FFF0F4");
-    public static readonly Color Background = ColorTranslator.FromHtml("#FBE1E7");
-    public static readonly Color Text = ColorTranslator.FromHtml("#50323D");
-    public static readonly Color Muted = ColorTranslator.FromHtml("#79616B");
-    public static readonly Color Border = ColorTranslator.FromHtml("#F0C6D0");
-    public static readonly Color Success = ColorTranslator.FromHtml("#15806D");
+    public static readonly Color Primary = ColorTranslator.FromHtml("#2563EB");
+    public static readonly Color Navy = ColorTranslator.FromHtml("#0F172A");
+    public static readonly Color Background = ColorTranslator.FromHtml("#F1F5F9");
+    public static readonly Color Text = ColorTranslator.FromHtml("#1E293B");
+    public static readonly Color Muted = ColorTranslator.FromHtml("#64748B");
+    public static readonly Color Border = ColorTranslator.FromHtml("#E2E8F0");
+    public static readonly Color Success = ColorTranslator.FromHtml("#16A34A");
     public static readonly Color Warning = ColorTranslator.FromHtml("#B45309");
     public static readonly Color Danger = ColorTranslator.FromHtml("#DC2626");
     public static Font Font(string family, float points, FontStyle style = FontStyle.Regular) => new(family, points * 96F / 72F, style, GraphicsUnit.Pixel);
@@ -34,9 +34,9 @@ public static class AppTheme
         grid.GridColor = Border; grid.EnableHeadersVisualStyles = false; grid.RowHeadersVisible = false;
         grid.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None;
         grid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing; grid.ColumnHeadersHeight = 46;
-        grid.ColumnHeadersDefaultCellStyle = new() { BackColor = Color.FromArgb(255,245,248), ForeColor = Muted, Font = Font("Segoe UI Semibold", 9.5F), Padding = new Padding(10,0,10,0), SelectionBackColor = Color.FromArgb(255,245,248), SelectionForeColor = Text };
-        grid.DefaultCellStyle = new() { BackColor = Color.White, ForeColor = Text, Font = Body, Padding = new Padding(10,0,10,0), SelectionBackColor = Color.FromArgb(255,239,243), SelectionForeColor = Text };
-        grid.AlternatingRowsDefaultCellStyle = new() { BackColor = Color.FromArgb(255,250,252), SelectionBackColor = Color.FromArgb(255,239,243), ForeColor = Text, SelectionForeColor = Text };
+        grid.ColumnHeadersDefaultCellStyle = new() { BackColor = Color.FromArgb(248,250,252), ForeColor = Muted, Font = Font("Segoe UI Semibold", 9.5F), Padding = new Padding(10,0,10,0), SelectionBackColor = Color.FromArgb(248,250,252), SelectionForeColor = Text };
+        grid.DefaultCellStyle = new() { BackColor = Color.White, ForeColor = Text, Font = Body, Padding = new Padding(10,0,10,0), SelectionBackColor = Color.FromArgb(239,246,255), SelectionForeColor = Text };
+        grid.AlternatingRowsDefaultCellStyle = new() { BackColor = Color.FromArgb(250,252,255), SelectionBackColor = Color.FromArgb(239,246,255), ForeColor = Text, SelectionForeColor = Text };
         grid.RowTemplate.Height = 46; grid.AllowUserToResizeRows = false;
         grid.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.None;
         if (!styled.TryGetValue(grid, out _))
@@ -129,7 +129,7 @@ public class AppButton : Guna2Button
     {
         Font = AppTheme.Body; BorderRadius = 14; Height = 38; MinimumSize = new Size(90,38);
         FillColor = Color.White; ForeColor = AppTheme.Text; BorderColor = AppTheme.Border; BorderThickness = 1;
-        HoverState.FillColor = Color.FromArgb(255,239,243); HoverState.ForeColor = AppTheme.Primary;
+        HoverState.FillColor = Color.FromArgb(239,246,255); HoverState.ForeColor = AppTheme.Primary;
         PressedColor = AppTheme.Primary; Cursor = Cursors.Hand; Animated = true;
     }
     // Legacy form initializers set these WinForms-only hints; rendering is provided by Guna.
@@ -142,7 +142,7 @@ public class AppButton : Guna2Button
         BackColor = Color.Transparent; FillColor = primary ? AppTheme.Primary : Color.White;
         ForeColor = primary ? Color.White : destructive ? AppTheme.Danger : AppTheme.Text;
         BorderColor = primary ? AppTheme.Primary : AppTheme.Border;
-        HoverState.FillColor = primary ? Color.FromArgb(168,48,78) : Color.FromArgb(255,239,243);
+        HoverState.FillColor = primary ? Color.FromArgb(29,78,216) : Color.FromArgb(239,246,255);
         HoverState.ForeColor = primary ? Color.White : ForeColor;
         Padding = Padding.Empty;
         AutoSize = false; Width = Math.Max(96, TextRenderer.MeasureText(Text, Font).Width + 32); Height = 38;

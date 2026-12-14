@@ -1,4 +1,4 @@
-using FontAwesome.Sharp;
+﻿using FontAwesome.Sharp;
 using Guna.UI2.WinForms;
 using VisualProgrammingProject.Presentation;
 namespace VisualProgrammingProject.Preview;
@@ -33,16 +33,15 @@ internal static class PortalBlocks
         for(int i=0;i<items.Count;i++)
         {
             var item=items[i];
-            var tile=new Guna2Button
+            var tile=new PortalTile(item.Icon)
             {
                 Text=item.Title, AccessibleName=item.Title, Tag=item.Route, Dock=DockStyle.Fill,
                 Margin=new Padding(8), BorderRadius=24, FillColor=Color.White,
                 BorderColor=AppTheme.Border, BorderThickness=1, ForeColor=AppTheme.Text,
-                Font=AppTheme.Font("Segoe UI Semibold",12), Image=AppTheme.Icon(item.Icon,AppTheme.Primary,32),
-                ImageSize=new Size(30,30), ImageAlign=HorizontalAlignment.Center,
-                ImageOffset=new Point(0,-16), TextOffset=new Point(0,23), Animated=true, Cursor=Cursors.Hand
+                Font=AppTheme.Font("Segoe UI Semibold",12),
+                TextOffset=new Point(0,23), Animated=true, Cursor=Cursors.Hand
             };
-            tile.HoverState.FillColor=Color.FromArgb(255,239,243);
+            tile.HoverState.FillColor=Color.FromArgb(239,246,255);
             tile.HoverState.BorderColor=AppTheme.Primary;
             tile.Click+=(_,_)=>navigate(item.Route);
             grid.Controls.Add(tile,i%4,i/4);
@@ -78,5 +77,22 @@ internal static class PortalBlocks
         var button=new AppButton { Text=action,Dock=DockStyle.Bottom,Height=42,FillColor=AppTheme.Primary,ForeColor=Color.White,BorderRadius=16 };
         button.Click+=(_,_)=>click(); card.Controls.Add(description);card.Controls.Add(amount);card.Controls.Add(heading);card.Controls.Add(button);
         return card;
+    }
+}
+
+// Draw the icon independently of the label: Guna normally aligns the image/text as one group.
+internal sealed class PortalTile : Guna2Button
+{
+    private readonly Bitmap glyph;
+    public PortalTile(IconChar icon) { glyph = AppTheme.Icon(icon, AppTheme.Primary, 32); }
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        base.OnPaint(e);
+        if (glyph != null) e.Graphics.DrawImage(glyph, (ClientSize.Width-32)/2, Math.Max(8,ClientSize.Height/2-34), 32, 32);
+    }
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing) glyph?.Dispose();
+        base.Dispose(disposing);
     }
 }

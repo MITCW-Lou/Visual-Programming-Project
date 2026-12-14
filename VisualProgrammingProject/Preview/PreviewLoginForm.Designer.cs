@@ -78,7 +78,7 @@ public sealed partial class PreviewLoginForm
         //
         // story
         //
-        story.BackColor = Color.FromArgb(251, 225, 231);
+        story.BackColor = Color.FromArgb(15, 23, 42);
         story.Controls.Add(caption);
         story.Controls.Add(illustration);
         story.Controls.Add(brand);
@@ -94,7 +94,7 @@ public sealed partial class PreviewLoginForm
         caption.AutoEllipsis = true;
         caption.Dock = DockStyle.Fill;
         caption.Font = new Font("Segoe UI", 22.6667F, FontStyle.Regular, GraphicsUnit.Pixel);
-        caption.ForeColor = Color.FromArgb(80,50,61);
+        caption.ForeColor = Color.White;
         caption.Location = new Point(35, 325);
         caption.Name = "caption";
         caption.Size = new Size(327, 234);
@@ -117,7 +117,7 @@ public sealed partial class PreviewLoginForm
         brand.AutoEllipsis = true;
         brand.Dock = DockStyle.Top;
         brand.Font = new Font("Segoe UI", 40F, FontStyle.Regular, GraphicsUnit.Pixel);
-        brand.ForeColor = Color.FromArgb(166,52,80);
+        brand.ForeColor = Color.White;
         brand.Location = new Point(35, 35);
         brand.Name = "brand";
         brand.Size = new Size(327, 100);
@@ -282,7 +282,7 @@ public sealed partial class PreviewLoginForm
         reveal.Location = new Point(388, 3);
         reveal.MinimumSize = new Size(90, 38);
         reveal.Name = "reveal";
-        reveal.PressedColor = Color.FromArgb(200,71,104);
+        reveal.PressedColor = Color.FromArgb(37,99,235);
         reveal.ShadowDecoration.CustomizableEdges = customizableEdges6;
         reveal.Size = new Size(90, 40);
         reveal.TabIndex = 2;
@@ -323,13 +323,13 @@ public sealed partial class PreviewLoginForm
         submit.BorderThickness = 1;
         submit.CustomizableEdges = customizableEdges7;
         submit.Dock = DockStyle.Fill;
-        submit.FillColor = Color.FromArgb(200,71,104);
+        submit.FillColor = Color.FromArgb(37,99,235);
         submit.Font = new Font("Segoe UI", 13.333333F, FontStyle.Regular, GraphicsUnit.Pixel);
         submit.ForeColor = Color.White;
         submit.Location = new Point(41, 343);
         submit.MinimumSize = new Size(90, 38);
         submit.Name = "submit";
-        submit.PressedColor = Color.FromArgb(200,71,104);
+        submit.PressedColor = Color.FromArgb(37,99,235);
         submit.ShadowDecoration.CustomizableEdges = customizableEdges8;
         submit.Size = new Size(469, 40);
         submit.TabIndex = 4;
@@ -345,11 +345,11 @@ public sealed partial class PreviewLoginForm
         forgot.Dock = DockStyle.Fill;
         forgot.FillColor = Color.White;
         forgot.Font = new Font("Segoe UI", 13.333333F, FontStyle.Regular, GraphicsUnit.Pixel);
-        forgot.ForeColor = Color.FromArgb(200,71,104);
+        forgot.ForeColor = Color.FromArgb(37,99,235);
         forgot.Location = new Point(41, 389);
         forgot.MinimumSize = new Size(90, 38);
         forgot.Name = "forgot";
-        forgot.PressedColor = Color.FromArgb(200,71,104);
+        forgot.PressedColor = Color.FromArgb(37,99,235);
         forgot.ShadowDecoration.CustomizableEdges = customizableEdges10;
         forgot.Size = new Size(469, 42);
         forgot.TabIndex = 5;

@@ -1,8 +1,8 @@
-# SmartStay — UI Block
+﻿# SmartStay — UI Block
 
 Nhánh `new-ui-block-code` được tách từ SmartStay Guna `60c773d` trên `unofficial_code`.
 
-- Giao diện block trắng bo tròn, nền hồng nhạt, nút màu hồng đậm theo bố cục ảnh tham khảo, thích ứng màn hình desktop.
+- Giao diện block trắng bo tròn, nền xám nhạt, sidebar navy và nút xanh dương theo bố cục ảnh tham khảo; icon được căn giữa độc lập với độ dài nhãn, thích ứng màn hình desktop.
 - Trang chủ có các ô chức năng bấm để mở trang tương ứng.
 - Tenant có khối phòng/hợp đồng đang hiệu lực, thời gian còn lại, giá thuê, dư nợ và hạn gần nhất từ dịch vụ hiện có.
 - Admin giữ thống kê và biểu đồ bên dưới các ô chức năng.

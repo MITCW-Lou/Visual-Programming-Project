@@ -107,7 +107,7 @@ public sealed class DashboardView : UserControl
     private Control Metric(string title,string value,string subtitle,IconChar icon,string route)
     {
         var card = AppTheme.Card(); card.Dock=DockStyle.Fill; card.Padding=new Padding(18,12,18,10);
-        var button = new AppButton { Text="", Image=AppTheme.Icon(icon), MinimumSize=Size.Empty, Width=42, Height=42, Dock=DockStyle.Right, BorderThickness=0, FillColor=Color.FromArgb(255,239,243), AccessibleName="Mở " + title };
+        var button = new AppButton { Text="", Image=AppTheme.Icon(icon), MinimumSize=Size.Empty, Width=42, Height=42, Dock=DockStyle.Right, BorderThickness=0, FillColor=Color.FromArgb(239,246,255), AccessibleName="Mở " + title };
         button.Click+=(_,_)=>navigate?.Invoke(route);
         var labels = new TableLayoutPanel { Dock=DockStyle.Fill, ColumnCount=1, RowCount=3 };
         labels.RowStyles.Add(new RowStyle(SizeType.Absolute,26)); labels.RowStyles.Add(new RowStyle(SizeType.Percent,100)); labels.RowStyles.Add(new RowStyle(SizeType.Absolute,24));
