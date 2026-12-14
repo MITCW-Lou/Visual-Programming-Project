@@ -31,7 +31,7 @@ public sealed partial class PreviewShell
         SuspendLayout();
         sidebar.Dock = DockStyle.Left;
         sidebar.Width = 230;
-        sidebar.BackColor = Color.FromArgb(15,23,42);
+        sidebar.BackColor = Color.FromArgb(255,240,244);
         sidebar.Padding = new Padding(12);
         body.Dock = DockStyle.Fill;
         content.Dock = DockStyle.Fill;
@@ -42,7 +42,7 @@ public sealed partial class PreviewShell
         navigation.WrapContents = false;
         brand.Text = "SmartStay";
         brand.Font = new Font("Segoe UI", 32.0000F, FontStyle.Regular, GraphicsUnit.Pixel);
-        brand.ForeColor = Color.White;
+        brand.ForeColor = Color.FromArgb(166,52,80);
         brand.Dock = DockStyle.Top;
         brand.AutoEllipsis = true;
         brand.TextAlign = ContentAlignment.MiddleLeft;
@@ -50,7 +50,7 @@ public sealed partial class PreviewShell
         brand.Padding = new Padding(12,0,0,0);
         foot.Text = "BẢN XEM THỬ\r\nDữ liệu mẫu · Không dùng SQL";
         foot.Font = new Font("Segoe UI", 12.0000F, FontStyle.Regular, GraphicsUnit.Pixel);
-        foot.ForeColor = Color.FromArgb(148,163,184);
+        foot.ForeColor = Color.FromArgb(121,97,107);
         foot.Dock = DockStyle.Bottom;
         foot.AutoEllipsis = true;
         foot.TextAlign = ContentAlignment.MiddleLeft;
@@ -97,7 +97,7 @@ public sealed partial class PreviewShell
         Controls.Add(sidebar);
         Text = "SmartStay • Quản lý nhà trọ thông minh";
         Font = new Font("Segoe UI",13.3333F,FontStyle.Regular,GraphicsUnit.Pixel);
-        BackColor = Color.FromArgb(241,245,249);
+        BackColor = Color.FromArgb(251,225,231);
         Size = new Size(1440,900);
         MinimumSize = new Size(1100,700);
         StartPosition = FormStartPosition.CenterScreen;

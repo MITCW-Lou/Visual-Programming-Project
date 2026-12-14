@@ -60,9 +60,9 @@ public sealed partial class PreviewLoginForm
         fields.SuspendLayout();
         passwordRow.SuspendLayout();
         SuspendLayout();
-        // 
+        //
         // split
-        // 
+        //
         split.ColumnCount = 2;
         split.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 42F));
         split.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 58F));
@@ -75,10 +75,10 @@ public sealed partial class PreviewLoginForm
         split.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
         split.Size = new Size(960, 600);
         split.TabIndex = 0;
-        // 
+        //
         // story
-        // 
-        story.BackColor = Color.FromArgb(15, 23, 42);
+        //
+        story.BackColor = Color.FromArgb(251, 225, 231);
         story.Controls.Add(caption);
         story.Controls.Add(illustration);
         story.Controls.Add(brand);
@@ -88,22 +88,22 @@ public sealed partial class PreviewLoginForm
         story.Padding = new Padding(35);
         story.Size = new Size(397, 594);
         story.TabIndex = 0;
-        // 
+        //
         // caption
-        // 
+        //
         caption.AutoEllipsis = true;
         caption.Dock = DockStyle.Fill;
         caption.Font = new Font("Segoe UI", 22.6667F, FontStyle.Regular, GraphicsUnit.Pixel);
-        caption.ForeColor = Color.White;
+        caption.ForeColor = Color.FromArgb(80,50,61);
         caption.Location = new Point(35, 325);
         caption.Name = "caption";
         caption.Size = new Size(327, 234);
         caption.TabIndex = 0;
         caption.Text = "Một nơi ở tốt.\r\nMột cách quản lý tốt hơn.\r\n\r\nPhòng trọ · Tài chính\r\nDịch vụ · Cộng đồng";
         caption.TextAlign = ContentAlignment.MiddleLeft;
-        // 
+        //
         // illustration
-        // 
+        //
         illustration.Dock = DockStyle.Top;
         illustration.Location = new Point(35, 135);
         illustration.Name = "illustration";
@@ -111,22 +111,22 @@ public sealed partial class PreviewLoginForm
         illustration.SizeMode = PictureBoxSizeMode.CenterImage;
         illustration.TabIndex = 1;
         illustration.TabStop = false;
-        // 
+        //
         // brand
-        // 
+        //
         brand.AutoEllipsis = true;
         brand.Dock = DockStyle.Top;
         brand.Font = new Font("Segoe UI", 40F, FontStyle.Regular, GraphicsUnit.Pixel);
-        brand.ForeColor = Color.White;
+        brand.ForeColor = Color.FromArgb(166,52,80);
         brand.Location = new Point(35, 35);
         brand.Name = "brand";
         brand.Size = new Size(327, 100);
         brand.TabIndex = 2;
         brand.Text = "SmartStay";
         brand.TextAlign = ContentAlignment.MiddleLeft;
-        // 
+        //
         // fields
-        // 
+        //
         fields.ColumnCount = 1;
         fields.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
         fields.Controls.Add(title, 0, 0);
@@ -158,9 +158,9 @@ public sealed partial class PreviewLoginForm
         fields.RowStyles.Add(new RowStyle(SizeType.Absolute, 70F));
         fields.Size = new Size(551, 594);
         fields.TabIndex = 1;
-        // 
+        //
         // title
-        // 
+        //
         title.AutoEllipsis = true;
         title.Dock = DockStyle.Fill;
         title.Font = new Font("Segoe UI", 30.6667F, FontStyle.Regular, GraphicsUnit.Pixel);
@@ -171,9 +171,9 @@ public sealed partial class PreviewLoginForm
         title.TabIndex = 0;
         title.Text = "Chào mừng trở lại";
         title.TextAlign = ContentAlignment.MiddleLeft;
-        // 
+        //
         // hint
-        // 
+        //
         hint.AutoEllipsis = true;
         hint.Dock = DockStyle.Fill;
         hint.Font = new Font("Segoe UI", 13.3333F, FontStyle.Regular, GraphicsUnit.Pixel);
@@ -184,9 +184,9 @@ public sealed partial class PreviewLoginForm
         hint.TabIndex = 1;
         hint.Text = "Đăng nhập để tiếp tục quản lý nhà trọ.";
         hint.TextAlign = ContentAlignment.MiddleLeft;
-        // 
+        //
         // userLabel
-        // 
+        //
         userLabel.AutoEllipsis = true;
         userLabel.Dock = DockStyle.Fill;
         userLabel.Font = new Font("Segoe UI", 13.3333F, FontStyle.Regular, GraphicsUnit.Pixel);
@@ -197,12 +197,12 @@ public sealed partial class PreviewLoginForm
         userLabel.TabIndex = 2;
         userLabel.Text = "Tên đăng nhập";
         userLabel.TextAlign = ContentAlignment.MiddleLeft;
-        // 
+        //
         // username
-        // 
+        //
         username.AccessibleName = "Tên đăng nhập";
         username.BorderColor = Color.FromArgb(226, 232, 240);
-        username.BorderRadius = 8;
+        username.BorderRadius = 18;
         username.CustomizableEdges = customizableEdges1;
         username.DefaultText = "";
         username.Dock = DockStyle.Fill;
@@ -217,9 +217,9 @@ public sealed partial class PreviewLoginForm
         username.ShadowDecoration.CustomizableEdges = customizableEdges2;
         username.Size = new Size(467, 36);
         username.TabIndex = 0;
-        // 
+        //
         // passLabel
-        // 
+        //
         passLabel.AutoEllipsis = true;
         passLabel.Dock = DockStyle.Fill;
         passLabel.Font = new Font("Segoe UI", 13.3333F, FontStyle.Regular, GraphicsUnit.Pixel);
@@ -230,9 +230,9 @@ public sealed partial class PreviewLoginForm
         passLabel.TabIndex = 3;
         passLabel.Text = "Mật khẩu";
         passLabel.TextAlign = ContentAlignment.MiddleLeft;
-        // 
+        //
         // passwordRow
-        // 
+        //
         passwordRow.ColumnCount = 2;
         passwordRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
         passwordRow.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 90F));
@@ -245,12 +245,12 @@ public sealed partial class PreviewLoginForm
         passwordRow.RowStyles.Add(new RowStyle(SizeType.Absolute, 20F));
         passwordRow.Size = new Size(475, 46);
         passwordRow.TabIndex = 4;
-        // 
+        //
         // password
-        // 
+        //
         password.AccessibleName = "Mật khẩu";
         password.BorderColor = Color.FromArgb(226, 232, 240);
-        password.BorderRadius = 8;
+        password.BorderRadius = 18;
         password.CustomizableEdges = customizableEdges3;
         password.DefaultText = "";
         password.Dock = DockStyle.Fill;
@@ -266,13 +266,13 @@ public sealed partial class PreviewLoginForm
         password.Size = new Size(377, 36);
         password.TabIndex = 1;
         password.UseSystemPasswordChar = true;
-        // 
+        //
         // reveal
-        // 
+        //
         reveal.AccessibleName = "Hiện hoặc ẩn mật khẩu";
         reveal.Animated = true;
         reveal.BorderColor = Color.FromArgb(226, 232, 240);
-        reveal.BorderRadius = 8;
+        reveal.BorderRadius = 18;
         reveal.BorderThickness = 1;
         reveal.CustomizableEdges = customizableEdges5;
         reveal.Dock = DockStyle.Fill;
@@ -282,14 +282,14 @@ public sealed partial class PreviewLoginForm
         reveal.Location = new Point(388, 3);
         reveal.MinimumSize = new Size(90, 38);
         reveal.Name = "reveal";
-        reveal.PressedColor = Color.FromArgb(37, 99, 235);
+        reveal.PressedColor = Color.FromArgb(200,71,104);
         reveal.ShadowDecoration.CustomizableEdges = customizableEdges6;
         reveal.Size = new Size(90, 40);
         reveal.TabIndex = 2;
         reveal.Text = "Hiện";
-        // 
+        //
         // remember
-        // 
+        //
         remember.Checked = true;
         remember.CheckedState.BorderRadius = 0;
         remember.CheckedState.BorderThickness = 0;
@@ -302,9 +302,9 @@ public sealed partial class PreviewLoginForm
         remember.Text = "Ghi nhớ tên đăng nhập trong phiên";
         remember.UncheckedState.BorderRadius = 0;
         remember.UncheckedState.BorderThickness = 0;
-        // 
+        //
         // error
-        // 
+        //
         error.AutoEllipsis = true;
         error.Dock = DockStyle.Fill;
         error.Font = new Font("Segoe UI", 13.3333F, FontStyle.Regular, GraphicsUnit.Pixel);
@@ -314,49 +314,49 @@ public sealed partial class PreviewLoginForm
         error.Size = new Size(469, 44);
         error.TabIndex = 5;
         error.TextAlign = ContentAlignment.MiddleLeft;
-        // 
+        //
         // submit
-        // 
+        //
         submit.Animated = true;
         submit.BorderColor = Color.FromArgb(226, 232, 240);
-        submit.BorderRadius = 8;
+        submit.BorderRadius = 18;
         submit.BorderThickness = 1;
         submit.CustomizableEdges = customizableEdges7;
         submit.Dock = DockStyle.Fill;
-        submit.FillColor = Color.FromArgb(37, 99, 235);
+        submit.FillColor = Color.FromArgb(200,71,104);
         submit.Font = new Font("Segoe UI", 13.333333F, FontStyle.Regular, GraphicsUnit.Pixel);
         submit.ForeColor = Color.White;
         submit.Location = new Point(41, 343);
         submit.MinimumSize = new Size(90, 38);
         submit.Name = "submit";
-        submit.PressedColor = Color.FromArgb(37, 99, 235);
+        submit.PressedColor = Color.FromArgb(200,71,104);
         submit.ShadowDecoration.CustomizableEdges = customizableEdges8;
         submit.Size = new Size(469, 40);
         submit.TabIndex = 4;
         submit.Text = "Đăng nhập";
-        // 
+        //
         // forgot
-        // 
+        //
         forgot.Animated = true;
         forgot.BorderColor = Color.FromArgb(226, 232, 240);
-        forgot.BorderRadius = 8;
+        forgot.BorderRadius = 18;
         forgot.BorderThickness = 1;
         forgot.CustomizableEdges = customizableEdges9;
         forgot.Dock = DockStyle.Fill;
         forgot.FillColor = Color.White;
         forgot.Font = new Font("Segoe UI", 13.333333F, FontStyle.Regular, GraphicsUnit.Pixel);
-        forgot.ForeColor = Color.FromArgb(37, 99, 235);
+        forgot.ForeColor = Color.FromArgb(200,71,104);
         forgot.Location = new Point(41, 389);
         forgot.MinimumSize = new Size(90, 38);
         forgot.Name = "forgot";
-        forgot.PressedColor = Color.FromArgb(37, 99, 235);
+        forgot.PressedColor = Color.FromArgb(200,71,104);
         forgot.ShadowDecoration.CustomizableEdges = customizableEdges10;
         forgot.Size = new Size(469, 42);
         forgot.TabIndex = 5;
         forgot.Text = "Quên mật khẩu?";
-        // 
+        //
         // demo
-        // 
+        //
         demo.AutoEllipsis = true;
         demo.Dock = DockStyle.Fill;
         demo.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Pixel);
@@ -367,9 +367,9 @@ public sealed partial class PreviewLoginForm
         demo.TabIndex = 6;
         demo.Text = "Tài khoản mẫu\r\nadmin / Admin@123\r\ntenant1, tenant2, tenant3 / Tenant@123";
         demo.TextAlign = ContentAlignment.MiddleLeft;
-        // 
+        //
         // PreviewLoginForm
-        // 
+        //
         AcceptButton = submit;
         AutoScaleMode = AutoScaleMode.None;
         BackColor = Color.White;

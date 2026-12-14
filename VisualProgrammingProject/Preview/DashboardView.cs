@@ -32,6 +32,15 @@ public sealed class DashboardView : UserControl
             var s = app.Store;
             var title = AppTheme.Label($"Chào {s.Current?.Name}, một ngày tốt lành!",22,null,true); Row(title,48);
             Row(AppTheme.Label(DateTime.Today.ToString("dddd, dd 'tháng' MM 'năm' yyyy",System.Globalization.CultureInfo.GetCultureInfo("vi-VN")) + "   •   Tổng quan hoạt động nhà trọ",10,AppTheme.Muted),30);
+            if (!s.IsAdmin)
+            {
+                var summary = await PortalBlocks.TenantSummary(app, route => navigate?.Invoke(route));
+                if (IsDisposed) { summary.Dispose(); return; }
+                Row(summary,242);
+            }
+            Row(AppTheme.Label("Bạn muốn làm gì hôm nay?",17,null,true),46);
+            Row(PortalBlocks.Menu(s.IsAdmin, route => navigate?.Invoke(route)),358);
+            if (!s.IsAdmin) return;
             var active = s.Contracts.Where(c => c.Active && c.Start <= DateTime.Today && c.End >= DateTime.Today).ToArray();
             int occupied = s.Rooms.Count(r => active.Any(c => c.RoomId == r.Id));
             int vacant = s.Rooms.Count(r => !r.Maintenance && !active.Any(c => c.RoomId == r.Id));
@@ -98,7 +107,7 @@ public sealed class DashboardView : UserControl
     private Control Metric(string title,string value,string subtitle,IconChar icon,string route)
     {
         var card = AppTheme.Card(); card.Dock=DockStyle.Fill; card.Padding=new Padding(18,12,18,10);
-        var button = new AppButton { Text="", Image=AppTheme.Icon(icon), MinimumSize=Size.Empty, Width=42, Height=42, Dock=DockStyle.Right, BorderThickness=0, FillColor=Color.FromArgb(239,246,255), AccessibleName="Mở " + title };
+        var button = new AppButton { Text="", Image=AppTheme.Icon(icon), MinimumSize=Size.Empty, Width=42, Height=42, Dock=DockStyle.Right, BorderThickness=0, FillColor=Color.FromArgb(255,239,243), AccessibleName="Mở " + title };
         button.Click+=(_,_)=>navigate?.Invoke(route);
         var labels = new TableLayoutPanel { Dock=DockStyle.Fill, ColumnCount=1, RowCount=3 };
         labels.RowStyles.Add(new RowStyle(SizeType.Absolute,26)); labels.RowStyles.Add(new RowStyle(SizeType.Percent,100)); labels.RowStyles.Add(new RowStyle(SizeType.Absolute,24));

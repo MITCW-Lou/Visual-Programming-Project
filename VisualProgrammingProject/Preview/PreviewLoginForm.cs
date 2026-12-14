@@ -4,7 +4,7 @@ public sealed partial class PreviewLoginForm : Form
 {
     private PreviewStore? store;
     private static string rememberedUsername = "admin";
-    public PreviewLoginForm() { InitializeComponent(); illustration.Image = AppTheme.Icon(FontAwesome.Sharp.IconChar.Building, Color.FromArgb(96,165,250),150); }
+    public PreviewLoginForm() { InitializeComponent(); illustration.Image = AppTheme.Icon(FontAwesome.Sharp.IconChar.Building, AppTheme.Primary,150); }
     public PreviewLoginForm(PreviewStore store) : this()
     {
         this.store = store; username.Text = rememberedUsername;
