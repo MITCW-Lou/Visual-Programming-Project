@@ -4,7 +4,10 @@ namespace VisualProgrammingProject
     {
         public Form1()
         {
-            InitializeComponent();
+            Text = "Chọn tính năng demo";
+            StartPosition = FormStartPosition.CenterParent;
+            ClientSize = new Size(800, 220);
+
             InitializeModule3Launcher();
             InitializeModule4Launcher();
         }
