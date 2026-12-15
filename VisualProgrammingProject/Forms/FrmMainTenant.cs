@@ -1,12 +1,10 @@
-﻿using Microsoft.Data.SqlClient;
+﻿
+using Microsoft.Data.SqlClient;
 using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
 using System.Drawing;
-using System.Text;
 using System.Windows.Forms;
 using VisualProgrammingProject.DAL;
+using VisualProgrammingProject.Forms;
 using VisualProgrammingProject.Models;
 
 namespace VisualProgrammingProject.Forms
@@ -20,7 +18,7 @@ namespace VisualProgrammingProject.Forms
         public FrmMainTenant()
         {
             Text = "Trang người thuê";
-            Size = new Size(850, 500);
+            Size = new Size(900, 560);
             StartPosition = FormStartPosition.CenterScreen;
 
             Label lblTitle = new Label()
@@ -39,11 +37,35 @@ namespace VisualProgrammingProject.Forms
             };
 
             dgvContracts.Location = new Point(25, 105);
-            dgvContracts.Size = new Size(780, 270);
+            dgvContracts.Size = new Size(830, 270);
             dgvContracts.ReadOnly = true;
             dgvContracts.AutoSizeColumnsMode =
                 DataGridViewAutoSizeColumnsMode.Fill;
             dgvContracts.AllowUserToAddRows = false;
+            dgvContracts.SelectionMode =
+                DataGridViewSelectionMode.FullRowSelect;
+            dgvContracts.MultiSelect = false;
+
+            Button btnBooking = new Button()
+            {
+                Text = "Đặt máy giặt",
+                Location = new Point(25, 395),
+                Size = new Size(180, 40)
+            };
+
+            Button btnQueue = new Button()
+            {
+                Text = "Hàng chờ giặt",
+                Location = new Point(220, 395),
+                Size = new Size(180, 40)
+            };
+
+            Button btnHistory = new Button()
+            {
+                Text = "Lịch sử giặt",
+                Location = new Point(415, 395),
+                Size = new Size(180, 40)
+            };
 
             dgvContracts.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             dgvContracts.MultiSelect = false;
@@ -60,15 +82,46 @@ namespace VisualProgrammingProject.Forms
             Button btnLogout = new Button()
             {
                 Text = "Đăng xuất",
-                Location = new Point(25, 395),
+                Location = new Point(25, 460),
                 Size = new Size(120, 35)
+            };
+
+            btnBooking.Click += (s, e) =>
+            {
+                using (FrmBooking frm = new FrmBooking())
+                {
+                    frm.ShowDialog();
+                }
+            };
+
+            btnQueue.Click += (s, e) =>
+            {
+                using (FrmLaundryQueue frm = new FrmLaundryQueue())
+                {
+                    frm.ShowDialog();
+                }
+            };
+
+            btnHistory.Click += (s, e) =>
+            {
+                using (FrmLaundryHistory frm = new FrmLaundryHistory())
+                {
+                    frm.ShowDialog();
+                }
             };
 
             btnLogout.Click += (s, e) => Close();
 
             Controls.AddRange(new Control[]
             {
-                lblTitle, lblUser, dgvContracts, btnLogout, btnSign
+                lblTitle,
+                lblUser,
+                dgvContracts,
+                btnBooking,
+                btnQueue,
+                btnHistory,
+                btnSign,
+                btnLogout
             });
 
             LoadContracts();
@@ -124,4 +177,3 @@ namespace VisualProgrammingProject.Forms
         }
     }
 }
-
