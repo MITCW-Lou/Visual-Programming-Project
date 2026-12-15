@@ -6,6 +6,7 @@ namespace VisualProgrammingProject
         {
             InitializeComponent();
             InitializeModule3Launcher();
+            InitializeModule4Launcher();
         }
     }
 }
