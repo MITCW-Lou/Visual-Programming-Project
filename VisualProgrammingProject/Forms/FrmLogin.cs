@@ -11,7 +11,7 @@ using VisualProgrammingProject.Forms;
 using VisualProgrammingProject.Helpers;
 using VisualProgrammingProject.Models;
 
-namespace VisualProgrammingProject
+namespace VisualProgrammingProject.Forms
 {
     public partial class FrmLogin : Form
     {

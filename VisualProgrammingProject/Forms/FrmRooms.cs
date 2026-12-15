@@ -8,7 +8,7 @@ using System.Text;
 using System.Windows.Forms;
 using VisualProgrammingProject.DAL;
 
-namespace VisualProgrammingProject
+namespace VisualProgrammingProject.Forms
 {
     public partial class FrmRooms : Form
     {

@@ -5,7 +5,7 @@ using System.Windows.Forms;
 using VisualProgrammingProject.Forms;
 using VisualProgrammingProject.Models;
 
-namespace VisualProgrammingProject
+namespace VisualProgrammingProject.Forms
 {
     public partial class FrmMainAdmin : Form
     {
