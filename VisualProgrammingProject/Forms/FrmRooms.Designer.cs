@@ -1,4 +1,4 @@
-﻿namespace VisualProgrammingProject
+﻿namespace VisualProgrammingProject.Forms
 {
     partial class FrmRooms
     {

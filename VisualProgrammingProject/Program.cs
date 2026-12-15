@@ -23,7 +23,7 @@ namespace VisualProgrammingProject
 
                 Database.EnsureAdmin();
 
-                Application.Run(new FrmLogin());
+                Application.Run(new VisualProgrammingProject.Forms.FrmLogin());
             }
             catch (Exception ex)
             {

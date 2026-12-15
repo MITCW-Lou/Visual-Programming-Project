@@ -6,6 +6,7 @@ using System.Windows.Forms;
 using VisualProgrammingProject.DAL;
 using VisualProgrammingProject.Forms;
 using VisualProgrammingProject.Models;
+using VisualProgrammingProject.Modules;
 
 namespace VisualProgrammingProject.Forms
 {
@@ -74,15 +75,37 @@ namespace VisualProgrammingProject.Forms
             Button btnSign = new Button
             {
                 Text = "Ký hợp đồng",
-                Location = new Point(165, 395),
-                Size = new Size(140, 35)
+                Location = new Point(610, 395),
+                Size = new Size(180, 40)
             };
             btnSign.Click += BtnSign_Click;
+
+            Button btnFinance = new Button()
+            {
+                Name = "btnFinance",
+                Text = "Tài chính (Demo)",
+                Location = new Point(25, 450),
+                Size = new Size(180, 40)
+            };
+
+            Button btnCommunity = new Button()
+            {
+                Name = "btnCommunity",
+                Text = "Thông báo / Bảo trì / An ninh (Demo)",
+                Location = new Point(220, 450),
+                Size = new Size(300, 40)
+            };
+
+            btnFinance.Click += async (s, e) =>
+                await ModuleDemoNavigation.OpenFinanceAsync(this);
+
+            btnCommunity.Click += async (s, e) =>
+                await ModuleDemoNavigation.OpenCommunityAsync(this);
 
             Button btnLogout = new Button()
             {
                 Text = "Đăng xuất",
-                Location = new Point(25, 460),
+                Location = new Point(25, 510),
                 Size = new Size(120, 35)
             };
 
@@ -121,6 +144,8 @@ namespace VisualProgrammingProject.Forms
                 btnQueue,
                 btnHistory,
                 btnSign,
+                btnFinance,
+                btnCommunity,
                 btnLogout
             });
 
