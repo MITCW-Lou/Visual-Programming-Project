@@ -7,3 +7,12 @@ Demo WinForms độc lập database, có tài khoản Admin/Tenant mô phỏng.
 Chạy `dotnet run --project VisualProgrammingProject`, sau đó chọn **Mở Module 4**.
 
 Hướng dẫn chức năng, kiểm thử và tích hợp: [docs/MODULE4.md](docs/MODULE4.md).
+## Module 3 - Quản lý Tài chính (Người 3)
+
+Demo WinForms độc lập database với dữ liệu mẫu (hóa đơn, thanh toán, công nợ, nhắc đóng tiền, doanh thu) và tài khoản Admin / Tenant mô phỏng.
+
+Chạy ứng dụng bằng Visual Studio 2026 (`Visual Programming Project.slnx`) hoặc lệnh `dotnet run --project VisualProgrammingProject`, sau đó bấm **Mở Module 3 - Quản lý Tài chính (Demo)**.
+
+Chạy kiểm thử: `dotnet run --project tests/Module3.Tests`.
+
+Chi tiết chức năng, phân quyền và hướng dẫn tích hợp SQL Server: [docs/MODULE3.md](docs/MODULE3.md).
