@@ -7,13 +7,17 @@ Tại thư mục repository:
 
 ```powershell
 dotnet build "Visual Programming Project.slnx"
-dotnet run --project VisualProgrammingProject
+dotnet run --project VisualProgrammingProject -- --module4
 ```
 
-Trong `Form1`, bấm **Mở Module 4**. Chọn tài khoản mô phỏng và mở chức năng.
-Đóng cửa sổ chức năng để đổi tài khoản. Các cửa sổ mở dạng modal nên không đổi
-vai trò trong lúc sửa dữ liệu. Đóng/mở lại màn hình demo vẫn giữ cùng bộ dữ liệu;
-thoát ứng dụng sẽ mất các thay đổi.
+Tham số `--module4` mở trực tiếp Module 4 để học/test, không yêu cầu SQL.
+Chọn tài khoản mô phỏng và mở chức năng. Đóng cửa sổ chức năng để đổi tài khoản.
+Các cửa sổ mở dạng modal nên không đổi vai trò trong lúc sửa dữ liệu.
+Thoát ứng dụng sẽ mất các thay đổi của Module 4.
+
+Chạy không có tham số vẫn giữ luồng đăng nhập SQL của bản tích hợp. Nút
+Thông báo / Bảo trì / An ninh (Demo) mở cùng Module 4. Màn hình demo có bộ đổi
+vai trò riêng; chưa đồng bộ với Session đăng nhập SQL, không dùng làm phân quyền thật.
 
 | Tài khoản mẫu | UserID | TenantID | Quyền ra vào ban đầu |
 |---|---:|---:|---|

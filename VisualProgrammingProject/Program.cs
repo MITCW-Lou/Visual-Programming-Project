@@ -8,11 +8,20 @@ namespace VisualProgrammingProject
     internal static class Program
     {
         [STAThread]
-        static void Main()
+        static void Main(string[] args)
         {
             ApplicationConfiguration.Initialize();
             try
             {
+                // Chạy riêng Module 4 để học/test GUI -> BUS -> DAO, không cần SQL.
+                if (args.Contains("--module4"))
+                {
+                    var context = new Modules.Module4.Helpers.MockCurrentUserContext();
+                    var module = Modules.Module4.Module4Composition.CreateMockAsync(context).GetAwaiter().GetResult();
+                    Application.Run(new Modules.Module4.GUI.FrmModule4Demo(module, context));
+                    return;
+                }
+
                 if (!Database.TestConnection())
                 {
                     MessageBox.Show(
