@@ -62,7 +62,7 @@ namespace VisualProgrammingProject.Forms
             Button btnFinance = new Button()
             {
                 Name = "btnFinance",
-                Text = "Tài chính (Demo)",
+                Text = "Tài chính",
                 Location = new Point(180, 365),
                 Size = new Size(280, 40)
             };

@@ -19,7 +19,7 @@ public sealed class FrmInvoices : ModuleListForm
         string ServiceFee,
         string TotalAmount,
         string DueDate,
-        string Status);
+        string Status, bool IsPaid);
 
     private readonly InvoiceService service;
     private readonly AuthorizationService auth;
@@ -57,6 +57,7 @@ public sealed class FrmInvoices : ModuleListForm
         {
             Toolbar.Controls.Add(Ui.Button("Tạo hóa đơn", CreateInvoiceAsync, Color.FromArgb(22, 163, 74)));
             Toolbar.Controls.Add(Ui.Button("Sửa hóa đơn", EditInvoiceAsync));
+            Toolbar.Controls.Add(Ui.Button("Tài khoản nhận tiền", EditPaymentAccountAsync));
             Toolbar.Controls.Add(Ui.Button("Xóa hóa đơn", DeleteInvoiceAsync, Color.FromArgb(220, 38, 38)));
         }
 
@@ -72,7 +73,28 @@ public sealed class FrmInvoices : ModuleListForm
         Column(nameof(InvoiceRow.DueDate), "Hạn đóng", 85);
         Column(nameof(InvoiceRow.Status), "Trạng thái", 120);
 
-        Grid.DoubleClick += async (_, _) => await Ui.SafeRunAsync(Grid, ViewDetailAsync);
+        var qrColumn = new DataGridViewButtonColumn
+        {
+            Name = "PaymentQr",
+            HeaderText = "Thanh toán QR",
+            AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill,
+            FillWeight = 115,
+            MinimumWidth = 110,
+            SortMode = DataGridViewColumnSortMode.NotSortable
+        };
+        Grid.Columns.Add(qrColumn);
+        Grid.ClientSizeChanged += (_, _) => FitInvoiceColumns();
+        Grid.CellContentClick += async (_, e) =>
+        {
+            if (e.RowIndex >= 0 && e.ColumnIndex == qrColumn.Index &&
+                Grid.Rows[e.RowIndex].DataBoundItem is InvoiceRow { IsPaid: false } row)
+                await Ui.SafeRunAsync(this, () => ShowPaymentQrAsync(row.Id));
+        };
+        Grid.CellDoubleClick += async (_, e) =>
+        {
+            if (e.RowIndex >= 0 && e.ColumnIndex >= 0 && e.ColumnIndex != qrColumn.Index)
+                await Ui.SafeRunAsync(Grid, ViewDetailAsync);
+        };
         Shown += async (_, _) => await Ui.SafeRunAsync(this, LoadDataAsync);
     }
 
@@ -96,10 +118,112 @@ public sealed class FrmInvoices : ModuleListForm
             DisplayText.Currency(x.ServiceFee),
             DisplayText.Currency(x.TotalAmount),
             x.DueDate.ToString("dd/MM/yyyy"),
-            DisplayText.Label(x.Status)));
+            DisplayText.Label(x.Status), x.Status == InvoiceStatus.Paid));
 
         var totalAmount = list.Sum(x => x.TotalAmount);
         Bind(rows, $"Tổng giá trị hóa đơn đang hiển thị: {DisplayText.Currency(totalAmount)}");
+        foreach (DataGridViewRow gridRow in Grid.Rows)
+        {
+            if (gridRow.DataBoundItem is not InvoiceRow row)
+                continue;
+
+            var cell = gridRow.Cells["PaymentQr"];
+            if (row.IsPaid)
+            {
+                var paidCell = new DataGridViewTextBoxCell { Value = "Đã thanh toán" };
+                paidCell.Style.ForeColor = Color.FromArgb(22, 128, 61);
+                gridRow.Cells[cell.ColumnIndex] = paidCell;
+            }
+            else
+            {
+                cell.Value = "Hiện QR";
+            }
+        }
+        Grid.Columns["PaymentQr"].MinimumWidth = Math.Max(110, Grid.Columns["PaymentQr"].MinimumWidth);
+        FitInvoiceColumns();
+    }
+
+    private void FitInvoiceColumns()
+    {
+        if (Grid.ClientSize.Width <= 0)
+            return;
+
+        string[] optionalProperties =
+        [
+            nameof(InvoiceRow.ServiceFee), nameof(InvoiceRow.Water), nameof(InvoiceRow.Electricity),
+            nameof(InvoiceRow.RoomPrice), nameof(InvoiceRow.Tenant), nameof(InvoiceRow.DueDate),
+            nameof(InvoiceRow.Period)
+        ];
+        var columns = Grid.Columns.Cast<DataGridViewColumn>().ToArray();
+        var optionalColumns = optionalProperties
+            .Select(property => columns.Single(column => column.DataPropertyName == property))
+            .ToArray();
+        var availableWidth = Grid.ClientSize.Width - SystemInformation.VerticalScrollBarWidth;
+        var requiredWidth = columns.Sum(column => column.MinimumWidth);
+
+        foreach (var column in optionalColumns)
+        {
+            var show = requiredWidth <= availableWidth;
+            if (column.Visible != show)
+                column.Visible = show;
+            if (!show)
+                requiredWidth -= column.MinimumWidth;
+        }
+    }
+
+    private Task EditPaymentAccountAsync()
+    {
+        auth.RequireAdmin();
+        using var dialog = new PaymentAccountDialog(PaymentQrAccount.Load());
+        dialog.ShowDialog(this);
+        return Task.CompletedTask;
+    }
+
+    private async Task ShowPaymentQrAsync(int invoiceId)
+    {
+        var (invoice, remaining) = await service.GetOutstandingInvoiceAsync(invoiceId);
+        if (remaining <= 0)
+        {
+            await LoadDataAsync();
+            Ui.Info(this, "Hóa đơn đã thanh toán.");
+            return;
+        }
+
+        var account = PaymentQrAccount.Load();
+        if (account is null)
+        {
+            Ui.Info(this, "Chủ trọ chưa cấu hình tài khoản nhận tiền.");
+            return;
+        }
+
+        var invoiceCode = $"HD{invoice.Id:D4}";
+        var memo = $"{invoiceCode} - {invoice.RoomNumber} - {invoice.TenantName} - {invoice.BillingMonth:D2}/{invoice.BillingYear}";
+        using var imageStream = new MemoryStream(account.CreateQr(remaining, memo));
+        using var image = Image.FromStream(imageStream);
+        using var dialog = new Form
+        {
+            Text = "VietQR thanh toán",
+            ClientSize = new Size(470, 455),
+            FormBorderStyle = FormBorderStyle.FixedDialog,
+            StartPosition = FormStartPosition.CenterParent,
+            MaximizeBox = false,
+            MinimizeBox = false
+        };
+
+        var layout = new TableLayoutPanel { Dock = DockStyle.Fill, RowCount = 2, ColumnCount = 1, Padding = new Padding(12) };
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 155));
+        layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        layout.Controls.Add(new Label
+        {
+            Dock = DockStyle.Fill,
+            TextAlign = ContentAlignment.MiddleCenter,
+            Text = $"Hóa đơn {invoiceCode} · Phòng {invoice.RoomNumber}\n" +
+                $"Người nhận: {account.AccountName}\nSTK: {account.AccountNumber} · BIN: {account.BankBin}\n" +
+                $"Số tiền còn phải đóng: {DisplayText.Currency(remaining)}\nNội dung: {memo}"
+        }, 0, 0);
+        layout.Controls.Add(new PictureBox { Dock = DockStyle.Fill, Image = image, SizeMode = PictureBoxSizeMode.Zoom }, 0, 1);
+        dialog.Controls.Add(layout);
+        dialog.ShowDialog(this);
     }
 
     private async Task ViewDetailAsync()
