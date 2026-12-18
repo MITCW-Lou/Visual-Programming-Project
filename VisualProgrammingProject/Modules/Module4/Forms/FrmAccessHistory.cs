@@ -1,3 +1,8 @@
+﻿using VisualProgrammingProject.Presentation;
+using Button = VisualProgrammingProject.Presentation.AppButton;
+using TextBox = VisualProgrammingProject.Presentation.AppTextBox;
+using ComboBox = VisualProgrammingProject.Presentation.AppComboBox;
+using DataGridView = Guna.UI2.WinForms.Guna2DataGridView;
 using VisualProgrammingProject.Modules.Module4.Helpers;
 using VisualProgrammingProject.Modules.Module4.Models;
 using VisualProgrammingProject.Modules.Module4.Services;
@@ -10,7 +15,7 @@ public sealed class FrmAccessHistory : ModuleListForm
     private readonly AuthorizationService auth;
     private readonly ComboBox tenants = new() { Width = 280, DropDownStyle = ComboBoxStyle.DropDownList };
     private readonly Label permission = new() { AutoSize = true, Padding = new Padding(6) };
-    private readonly Label result = new() { Dock = DockStyle.Fill, Font = new Font("Segoe UI", 17), Padding = new Padding(24), BackColor = Color.White };
+    private readonly Label result = new() { Dock = DockStyle.Fill, Font = AppTheme.Font("Segoe UI", 17), Padding = new Padding(24), BackColor = Color.White };
     public FrmAccessHistory(AccessService service, AuthorizationService auth) : base("An ninh & ra vào — MÔ PHỎNG")
     {
         this.service = service; this.auth = auth;

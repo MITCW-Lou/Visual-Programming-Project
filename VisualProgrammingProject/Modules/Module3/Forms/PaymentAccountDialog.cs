@@ -1,8 +1,9 @@
 using VisualProgrammingProject.Modules.Module3.Services;
+using VisualProgrammingProject.Presentation;
 
 namespace VisualProgrammingProject.Modules.Module3.Forms;
 
-internal sealed class PaymentAccountDialog : Form
+internal sealed class PaymentAccountDialog : ThemedForm
 {
     private sealed record BankOption(string Name, string? Bin)
     {
@@ -47,7 +48,7 @@ internal sealed class PaymentAccountDialog : Form
         layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 38));
         layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
-        var bank = new ComboBox { Dock = DockStyle.Fill, DropDownStyle = ComboBoxStyle.DropDownList };
+        var bank = new AppComboBox { Dock = DockStyle.Fill, DropDownStyle = ComboBoxStyle.DropDownList };
         bank.Items.AddRange(Banks);
         AddLabel("Ngân hàng", 0);
         layout.Controls.Add(bank, 1, 0);
@@ -68,7 +69,7 @@ internal sealed class PaymentAccountDialog : Form
         bank.SelectedIndexChanged += (_, _) => UpdateBinField();
         UpdateBinField();
 
-        var cancel = new Button { Text = "Hủy", DialogResult = DialogResult.Cancel, Width = 90 };
+        var cancel = new AppButton { Text = "Hủy", DialogResult = DialogResult.Cancel, Width = 90 };
         var save = Ui.Button("Lưu", () =>
         {
             if (bank.SelectedItem is not BankOption selectedBank)
@@ -102,9 +103,9 @@ internal sealed class PaymentAccountDialog : Form
             return label;
         }
 
-        TextBox AddInput(string? value, int row, int maxLength)
+        AppTextBox AddInput(string? value, int row, int maxLength)
         {
-            var input = new TextBox { Text = value ?? "", Dock = DockStyle.Fill, MaxLength = maxLength };
+            var input = new AppTextBox { Text = value ?? "", Dock = DockStyle.Fill, MaxLength = maxLength };
             layout.Controls.Add(input, 1, row);
             return input;
         }

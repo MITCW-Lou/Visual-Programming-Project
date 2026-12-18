@@ -1,3 +1,8 @@
+﻿using VisualProgrammingProject.Presentation;
+using Button = VisualProgrammingProject.Presentation.AppButton;
+using TextBox = VisualProgrammingProject.Presentation.AppTextBox;
+using ComboBox = VisualProgrammingProject.Presentation.AppComboBox;
+using DataGridView = Guna.UI2.WinForms.Guna2DataGridView;
 using VisualProgrammingProject.Modules.Module3.Helpers;
 using VisualProgrammingProject.Modules.Module3.Models;
 using VisualProgrammingProject.Modules.Module3.Services;
@@ -90,14 +95,14 @@ public sealed class FrmPayments : ModuleListForm
     }
 }
 
-internal sealed class RecordPaymentDialog : Form
+internal sealed class RecordPaymentDialog : ThemedForm
 {
     private readonly PaymentService service;
     private readonly ComboBox invoiceBox = new() { DropDownStyle = ComboBoxStyle.DropDownList, Dock = DockStyle.Fill };
     private readonly NumericUpDown amountInput = new() { Minimum = 1_000, Maximum = 100_000_000, Increment = 50_000, ThousandsSeparator = true, Dock = DockStyle.Fill };
     private readonly ComboBox methodBox = Ui.EnumBox<PaymentMethod>();
     private readonly TextBox noteBox = new() { Multiline = true, Height = 70, MaxLength = 300, Dock = DockStyle.Fill };
-    private readonly Label remainingLabel = new() { AutoSize = true, Font = new Font("Segoe UI", 10, FontStyle.Bold), ForeColor = Color.FromArgb(180, 83, 9) };
+    private readonly Label remainingLabel = new() { AutoSize = true, Font = AppTheme.Font("Segoe UI", 10, FontStyle.Bold), ForeColor = Color.FromArgb(180, 83, 9) };
     private readonly Label errorLabel = new() { AutoSize = true, ForeColor = Color.Firebrick };
 
     public RecordPaymentDialog(PaymentService service, IReadOnlyList<Invoice> payableInvoices)
@@ -107,7 +112,7 @@ internal sealed class RecordPaymentDialog : Form
         Size = new Size(640, 440);
         MinimumSize = new Size(560, 400);
         StartPosition = FormStartPosition.CenterParent;
-        Font = new Font("Segoe UI", 10);
+        Font = AppTheme.Font("Segoe UI", 10);
 
         foreach (var inv in payableInvoices)
         {

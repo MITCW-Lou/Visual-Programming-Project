@@ -3,7 +3,6 @@ using System;
 using System.Drawing;
 using System.Windows.Forms;
 using VisualProgrammingProject.Forms;
-using VisualProgrammingProject.Modules;
 using VisualProgrammingProject.Models;
 
 namespace VisualProgrammingProject.Forms
@@ -13,7 +12,7 @@ namespace VisualProgrammingProject.Forms
         public FrmMainAdmin()
         {
             Text = "Trang quản trị - Smart Boarding House";
-            Size = new Size(650, 520);
+            Size = new Size(650, 490);
             StartPosition = FormStartPosition.CenterScreen;
 
             Label lblTitle = new Label()
@@ -59,32 +58,10 @@ namespace VisualProgrammingProject.Forms
                 Size = new Size(280, 40)
             };
 
-            Button btnFinance = new Button()
-            {
-                Name = "btnFinance",
-                Text = "Tài chính",
-                Location = new Point(180, 365),
-                Size = new Size(280, 40)
-            };
-
-            Button btnCommunity = new Button()
-            {
-                Name = "btnCommunity",
-                Text = "Thông báo / Bảo trì / An ninh (Demo)",
-                Location = new Point(180, 420),
-                Size = new Size(280, 40)
-            };
-
-            btnFinance.Click += async (s, e) =>
-                await ModuleDemoNavigation.OpenFinanceAsync(this);
-
-            btnCommunity.Click += async (s, e) =>
-                await ModuleDemoNavigation.OpenCommunityAsync(this);
-
             Button btnLogout = new Button()
             {
                 Text = "Đăng xuất",
-                Location = new Point(180, 530),
+                Location = new Point(180, 375),
                 Size = new Size(280, 35)
             };
 
@@ -103,8 +80,6 @@ namespace VisualProgrammingProject.Forms
                 btnTenants,
                 btnContracts,
                 btnLaundry,
-                btnFinance,
-                btnCommunity,
                 btnLogout
             });
         }

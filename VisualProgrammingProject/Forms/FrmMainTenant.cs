@@ -6,15 +6,12 @@ using System.Windows.Forms;
 using VisualProgrammingProject.DAL;
 using VisualProgrammingProject.Forms;
 using VisualProgrammingProject.Models;
-using VisualProgrammingProject.Modules;
 
 namespace VisualProgrammingProject.Forms
 {
     public partial class FrmMainTenant : Form
     {
-        private int selectedContractID;
-        private string selectedSignatureStatus = "";
-        DataGridView dgvContracts = new DataGridView();
+        private DataGridView dgvContracts = new DataGridView();
 
         public FrmMainTenant()
         {
@@ -68,44 +65,10 @@ namespace VisualProgrammingProject.Forms
                 Size = new Size(180, 40)
             };
 
-            dgvContracts.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvContracts.MultiSelect = false;
-            dgvContracts.CellClick += DgvContracts_CellClick;
-
-            Button btnSign = new Button
-            {
-                Text = "Ký hợp đồng",
-                Location = new Point(610, 395),
-                Size = new Size(180, 40)
-            };
-            btnSign.Click += BtnSign_Click;
-
-            Button btnFinance = new Button()
-            {
-                Name = "btnFinance",
-                Text = "Tài chính",
-                Location = new Point(25, 450),
-                Size = new Size(180, 40)
-            };
-
-            Button btnCommunity = new Button()
-            {
-                Name = "btnCommunity",
-                Text = "Thông báo / Bảo trì / An ninh (Demo)",
-                Location = new Point(220, 450),
-                Size = new Size(300, 40)
-            };
-
-            btnFinance.Click += async (s, e) =>
-                await ModuleDemoNavigation.OpenFinanceAsync(this);
-
-            btnCommunity.Click += async (s, e) =>
-                await ModuleDemoNavigation.OpenCommunityAsync(this);
-
             Button btnLogout = new Button()
             {
                 Text = "Đăng xuất",
-                Location = new Point(25, 510),
+                Location = new Point(25, 460),
                 Size = new Size(120, 35)
             };
 
@@ -143,42 +106,8 @@ namespace VisualProgrammingProject.Forms
                 btnBooking,
                 btnQueue,
                 btnHistory,
-                btnSign,
-                btnFinance,
-                btnCommunity,
                 btnLogout
             });
-
-            LoadContracts();
-        }
-
-        private void DgvContracts_CellClick(object? sender, DataGridViewCellEventArgs e)
-        {
-            if (e.RowIndex < 0) return;
-
-            var row = dgvContracts.Rows[e.RowIndex];
-            selectedContractID = Convert.ToInt32(row.Cells["ContractID"].Value);
-            selectedSignatureStatus =
-                row.Cells["SignatureStatus"].Value?.ToString() ?? "";
-        }
-
-        private void BtnSign_Click(object? sender, EventArgs e)
-        {
-            if (selectedContractID <= 0)
-            {
-                MessageBox.Show("Vui lòng chọn hợp đồng.");
-                return;
-            }
-
-            if (!selectedSignatureStatus.Equals(
-                    "Pending", StringComparison.OrdinalIgnoreCase))
-            {
-                MessageBox.Show("Hợp đồng này không ở trạng thái chờ ký.");
-                return;
-            }
-
-            using var form = new FrmContractSigning(selectedContractID);
-            form.ShowDialog();
 
             LoadContracts();
         }
@@ -191,8 +120,7 @@ namespace VisualProgrammingProject.Forms
                          C.StartDate,
                          C.EndDate,
                          C.RentPrice,
-                         C.Status,
-                         C.SignatureStatus
+                         C.Status
                   FROM Contracts C
                   JOIN Rooms R ON C.RoomID = R.RoomID
                   WHERE C.TenantID = @TenantID

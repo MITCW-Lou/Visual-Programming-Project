@@ -1,6 +1,17 @@
 # Visual-Programming-Project
 A visual programming project carried out by students from UIT to fulfill the requirements of the coures.
 
+## unofficial_code — bản demo tích hợp offline
+
+Nhánh này ghép source của 4 module và có trang chính dùng chung tài khoản/dữ liệu mẫu.
+Không kết nối SQL Server, không sửa database và không điều khiển phần cứng.
+
+Chạy `dotnet run --project VisualProgrammingProject -- --demo-admin` hoặc mở `Run-UnofficialDemo.cmd`.
+Admin: `admin / Admin@123`. Tenant: `tenant1`, `tenant2`, `tenant3` với mật khẩu `Tenant@123`.
+
+Xem [phạm vi tích hợp, khác biệt với code SQL và kịch bản thử](docs/UNOFFICIAL_PREVIEW.md).
+Hướng dẫn từng module bên dưới mô tả bản độc lập; nhánh này mở thẳng trang chính tích hợp.
+
 ## Module 4 — Thông báo, Bảo trì và An ninh
 
 Demo WinForms độc lập database, có tài khoản Admin/Tenant mô phỏng.

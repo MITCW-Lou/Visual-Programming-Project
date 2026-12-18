@@ -1,10 +1,15 @@
+﻿using VisualProgrammingProject.Presentation;
+using Button = VisualProgrammingProject.Presentation.AppButton;
+using TextBox = VisualProgrammingProject.Presentation.AppTextBox;
+using ComboBox = VisualProgrammingProject.Presentation.AppComboBox;
+using DataGridView = Guna.UI2.WinForms.Guna2DataGridView;
 using VisualProgrammingProject.Modules.Module3.Helpers;
 using VisualProgrammingProject.Modules.Module3.Models;
 using VisualProgrammingProject.Modules.Module3.Services;
 
 namespace VisualProgrammingProject.Modules.Module3.Forms;
 
-public sealed class FrmRevenue : Form
+public sealed class FrmRevenue : ThemedForm
 {
     private sealed record RevenueRow(
         string Month,
@@ -22,7 +27,7 @@ public sealed class FrmRevenue : Form
     private readonly NumericUpDown yearInput = new() { Minimum = 2020, Maximum = 2100, Value = DateTime.Today.Year, Width = 85 };
     private readonly ComboBox monthBox = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 130 };
     private readonly DataGridView grid = Ui.Grid();
-    private readonly Panel chartPanel = new() { Dock = DockStyle.Fill, BackColor = Color.White, BorderStyle = BorderStyle.FixedSingle };
+    private readonly Panel chartPanel = new() { Dock = DockStyle.Fill, BackColor = Color.White, BorderStyle = BorderStyle.None };
 
     private Label lblTotalBilled = null!;
     private Label lblTotalBilledSub = null!;
@@ -44,23 +49,24 @@ public sealed class FrmRevenue : Form
         Size = new Size(1200, 760);
         MinimumSize = new Size(940, 620);
         StartPosition = FormStartPosition.CenterParent;
-        Font = new Font("Segoe UI", 10);
+        Font = AppTheme.Font("Segoe UI", 10);
 
         monthBox.Items.Add(new Choice(null, "Cả năm"));
         for (int m = 1; m <= 12; m++) monthBox.Items.Add(new Choice(m, $"Tháng {m:D2}"));
         monthBox.SelectedIndex = 0;
 
         var root = new TableLayoutPanel { Dock = DockStyle.Fill, RowCount = 4, ColumnCount = 1, Padding = new Padding(16) };
-        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 52));
+        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 100));
         root.RowStyles.Add(new RowStyle(SizeType.Absolute, 112));
         root.RowStyles.Add(new RowStyle(SizeType.Percent, 52));
         root.RowStyles.Add(new RowStyle(SizeType.Percent, 48));
 
         // Header + Filter
-        var headerBar = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2 };
-        headerBar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 55));
-        headerBar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 45));
-        headerBar.Controls.Add(new Label { Text = "Thống kê Doanh thu & Cơ cấu thu", Dock = DockStyle.Fill, Font = new Font("Segoe UI", 18, FontStyle.Bold) }, 0, 0);
+        var headerBar = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2 };
+        headerBar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        headerBar.RowStyles.Add(new RowStyle(SizeType.Absolute, 42));
+        headerBar.RowStyles.Add(new RowStyle(SizeType.Absolute, 54));
+        headerBar.Controls.Add(new Label { Text = "Thống kê Doanh thu & Cơ cấu thu", Dock = DockStyle.Fill, Font = AppTheme.Font("Segoe UI", 18, FontStyle.Bold) }, 0, 0);
 
         var filterFlow = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.RightToLeft, Padding = new Padding(0, 6, 0, 0) };
         filterFlow.Controls.Add(Ui.Button("Xem thống kê", LoadReportAsync, Color.FromArgb(37, 99, 235)));
@@ -68,7 +74,7 @@ public sealed class FrmRevenue : Form
         filterFlow.Controls.Add(new Label { Text = "Tháng:", AutoSize = true, Padding = new Padding(6, 6, 2, 0) });
         filterFlow.Controls.Add(yearInput);
         filterFlow.Controls.Add(new Label { Text = "Năm:", AutoSize = true, Padding = new Padding(0, 6, 2, 0) });
-        headerBar.Controls.Add(filterFlow, 1, 0);
+        headerBar.Controls.Add(filterFlow, 0, 1);
 
         // KPI Cards
         var kpiRow = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 4, RowCount = 1 };
@@ -141,8 +147,8 @@ public sealed class FrmRevenue : Form
         g.Clear(Color.White);
 
         var rect = chartPanel.ClientRectangle;
-        using var titleFont = new Font("Segoe UI", 10, FontStyle.Bold);
-        using var labelFont = new Font("Segoe UI", 8.5f);
+        using var titleFont = AppTheme.Font("Segoe UI", 10, FontStyle.Bold);
+        using var labelFont = AppTheme.Font("Segoe UI", 8.5f);
         using var axisPen = new Pen(Color.FromArgb(203, 213, 225), 1);
         using var billedBrush = new SolidBrush(Color.FromArgb(59, 130, 246));
         using var collectedBrush = new SolidBrush(Color.FromArgb(34, 197, 94));

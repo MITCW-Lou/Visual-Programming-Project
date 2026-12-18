@@ -10,6 +10,7 @@ namespace VisualProgrammingProject
 
             InitializeModule3Launcher();
             InitializeModule4Launcher();
+            InitializeModule3Launcher();
         }
     }
 }

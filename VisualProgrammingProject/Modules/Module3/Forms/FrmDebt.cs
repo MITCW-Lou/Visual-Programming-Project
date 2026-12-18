@@ -1,10 +1,15 @@
+﻿using VisualProgrammingProject.Presentation;
+using Button = VisualProgrammingProject.Presentation.AppButton;
+using TextBox = VisualProgrammingProject.Presentation.AppTextBox;
+using ComboBox = VisualProgrammingProject.Presentation.AppComboBox;
+using DataGridView = Guna.UI2.WinForms.Guna2DataGridView;
 using VisualProgrammingProject.Modules.Module3.Helpers;
 using VisualProgrammingProject.Modules.Module3.Models;
 using VisualProgrammingProject.Modules.Module3.Services;
 
 namespace VisualProgrammingProject.Modules.Module3.Forms;
 
-public sealed class FrmDebt : Form
+public sealed class FrmDebt : ThemedForm
 {
     private sealed record DebtRow(
         int Id,
@@ -37,7 +42,7 @@ public sealed class FrmDebt : Form
     private readonly TextBox searchBox = new() { Width = 220, PlaceholderText = "Tìm phòng, người thuê..." };
     private readonly DataGridView debtGrid = Ui.Grid();
     private readonly DataGridView reminderGrid = Ui.Grid();
-    private readonly Label summaryLabel = new() { Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, Font = new Font("Segoe UI", 10, FontStyle.Bold), ForeColor = Color.FromArgb(185, 28, 28) };
+    private readonly Label summaryLabel = new() { Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, Font = AppTheme.Font("Segoe UI", 10, FontStyle.Bold), ForeColor = Color.FromArgb(185, 28, 28) };
 
     public FrmDebt(DebtService service, AuthorizationService auth)
     {
@@ -48,24 +53,39 @@ public sealed class FrmDebt : Form
         Size = new Size(1160, 720);
         MinimumSize = new Size(900, 580);
         StartPosition = FormStartPosition.CenterParent;
-        Font = new Font("Segoe UI", 10);
+        Font = AppTheme.Font("Segoe UI", 10);
 
         var root = new TableLayoutPanel { Dock = DockStyle.Fill, RowCount = 3, ColumnCount = 1, Padding = new Padding(16) };
         root.RowStyles.Add(new RowStyle(SizeType.Absolute, 46));
         root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         root.RowStyles.Add(new RowStyle(SizeType.Absolute, 32));
 
-        root.Controls.Add(new Label { Text = Text, Dock = DockStyle.Fill, Font = new Font("Segoe UI", 18, FontStyle.Bold) }, 0, 0);
+        root.Controls.Add(new Label { Text = Text, Dock = DockStyle.Fill, Font = AppTheme.Font("Segoe UI", 18, FontStyle.Bold) }, 0, 0);
 
-        var tabs = new TabControl { Dock = DockStyle.Fill };
+        var tabs = new Guna.UI2.WinForms.Guna2TabControl
+        {
+            Dock = DockStyle.Fill, ItemSize = new Size(220,42), TabButtonSize = new Size(220,42),
+            TabMenuOrientation = Guna.UI2.WinForms.TabMenuOrientation.HorizontalTop,
+            TabMenuBackColor = AppTheme.Background
+        };
+        tabs.TabButtonIdleState.FillColor = AppTheme.Background;
+        tabs.TabButtonIdleState.ForeColor = AppTheme.Muted;
+        tabs.TabButtonIdleState.Font = AppTheme.Body;
+        tabs.TabButtonSelectedState.FillColor = Color.White;
+        tabs.TabButtonSelectedState.ForeColor = AppTheme.Primary;
+        tabs.TabButtonSelectedState.InnerColor = AppTheme.Primary;
+        tabs.TabButtonSelectedState.Font = AppTheme.Body;
+        tabs.TabButtonHoverState.FillColor = Color.FromArgb(239,246,255);
+        tabs.TabButtonHoverState.ForeColor = AppTheme.Primary;
+        tabs.TabButtonHoverState.Font = AppTheme.Body;
 
         // Tab 1: Công nợ
-        var debtTab = new TabPage("Công nợ hiện tại");
+        var debtTab = new TabPage("Công nợ hiện tại") { BackColor = Color.White };
         var debtLayout = new TableLayoutPanel { Dock = DockStyle.Fill, RowCount = 2, ColumnCount = 1, Padding = new Padding(8) };
-        debtLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 60));
+        debtLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         debtLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
-        var debtToolbar = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = true, Padding = new Padding(2) };
+        var debtToolbar = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Dock = DockStyle.Fill, WrapContents = true, Padding = new Padding(2) };
         debtToolbar.Controls.Add(overdueOnlyCheck);
         debtToolbar.Controls.Add(searchBox);
         debtToolbar.Controls.Add(Ui.Button("Lọc / Tải lại", LoadDataAsync));
@@ -91,12 +111,12 @@ public sealed class FrmDebt : Form
         debtTab.Controls.Add(debtLayout);
 
         // Tab 2: Thông báo nhắc thanh toán
-        var reminderTab = new TabPage("Thông báo nhắc thanh toán");
+        var reminderTab = new TabPage("Thông báo nhắc thanh toán") { BackColor = Color.White };
         var reminderLayout = new TableLayoutPanel { Dock = DockStyle.Fill, RowCount = 2, ColumnCount = 1, Padding = new Padding(8) };
-        reminderLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 54));
+        reminderLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         reminderLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
-        var reminderToolbar = new FlowLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(2) };
+        var reminderToolbar = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Dock = DockStyle.Fill, Padding = new Padding(2) };
         reminderToolbar.Controls.Add(Ui.Button("Tải lại thông báo", LoadDataAsync));
         if (!auth.IsAdmin)
         {
@@ -194,7 +214,7 @@ public sealed class FrmDebt : Form
     }
 }
 
-internal sealed class ReminderMessageDialog : Form
+internal sealed class ReminderMessageDialog : ThemedForm
 {
     private readonly TextBox messageBox = new()
     {
@@ -212,7 +232,7 @@ internal sealed class ReminderMessageDialog : Form
         Text = $"Gửi nhắc thanh toán - {room} ({tenant})";
         Size = new Size(540, 290);
         StartPosition = FormStartPosition.CenterParent;
-        Font = new Font("Segoe UI", 10);
+        Font = AppTheme.Font("Segoe UI", 10);
 
         var layout = new TableLayoutPanel { Dock = DockStyle.Fill, RowCount = 2, ColumnCount = 1, Padding = new Padding(16) };
         layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 42));
@@ -222,7 +242,7 @@ internal sealed class ReminderMessageDialog : Form
         {
             Text = $"Người nhận: {room} - {tenant} (Còn nợ: {remaining})",
             Dock = DockStyle.Fill,
-            Font = new Font("Segoe UI", 10, FontStyle.Bold)
+            Font = AppTheme.Font("Segoe UI", 10, FontStyle.Bold)
         }, 0, 0);
         layout.Controls.Add(messageBox, 0, 1);
 
