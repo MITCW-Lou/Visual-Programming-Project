@@ -86,6 +86,14 @@ public sealed class InvoiceService(
         return item;
     }
 
+    public async Task<(Invoice Invoice, decimal Remaining)> GetOutstandingInvoiceAsync(
+        int id, CancellationToken ct = default)
+    {
+        var invoice = await GetByIdAsync(id, ct);
+        var paid = await payments.GetTotalPaidForInvoiceAsync(id, ct);
+        return (invoice, Math.Max(0m, invoice.TotalAmount - paid));
+    }
+
     public async Task<Invoice> CreateAsync(
         int tenantId,
         int month,

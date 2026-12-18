@@ -1,4 +1,4 @@
-﻿using Guna.UI2.WinForms;
+using Guna.UI2.WinForms;
 using VisualProgrammingProject.Presentation;
 using VisualProgrammingProject.Preview;
 internal static partial class Program
@@ -49,6 +49,18 @@ internal static partial class Program
             shell.Show(); Application.DoEvents();
             Check(!Descendants(shell).OfType<Guna2Button>().Any(b=>b.Name is "tenants" or "revenue"),"Tenant navigation hides admin routes");
             foreach(var route in new[]{"dashboard","rooms","access","maintenance","invoices","laundry"}) { shell.Navigate(route); Application.DoEvents(); SaveFrame(shell,"tenant-"+route); }
+            shell.Navigate("invoices");
+            shell.Size = new Size(1100, 700);
+            Application.DoEvents();
+            var invoiceGrid = Descendants(shell).OfType<DataGridView>().Single();
+            var qrColumn = invoiceGrid.Columns["PaymentQr"] ?? throw new InvalidOperationException("Missing payment QR column.");
+            var qrBounds = invoiceGrid.GetColumnDisplayRectangle(qrColumn.Index, false);
+            Check(qrBounds.Width == qrColumn.Width && qrBounds.Right <= invoiceGrid.ClientSize.Width,
+                "Invoice QR column fits the minimum-size window");
+            shell.Size = new Size(1920, 1080);
+            Application.DoEvents();
+            Check(invoiceGrid.Columns.Cast<DataGridViewColumn>().All(column => column.Visible),
+                "Invoice breakdown returns when the window widens");
             shell.Close();
         }
         using(var login=new PreviewLoginForm(app.Store) {StartPosition=FormStartPosition.Manual,Location=new Point(-20000,-20000)})
