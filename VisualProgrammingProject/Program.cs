@@ -1,41 +1,12 @@
-using System;
-using System.Windows.Forms;
-using VisualProgrammingProject.Forms;
-using VisualProgrammingProject.DAL;
-
-namespace VisualProgrammingProject
+namespace VisualProgrammingProject;
+internal static class Program
 {
-    internal static class Program
+    [STAThread]
+    static void Main(string[] args)
     {
-        /// <summary>
-        ///  The main entry point for the application.
-        /// </summary>
-        [STAThread]
-        static void Main()
-        {
-            // To customize application configuration such as set high DPI settings or default font,
-            // see https://aka.ms/applicationconfiguration.
-            ApplicationConfiguration.Initialize();
-            try
-            {
-                if (!Database.TestConnection())
-                {
-                    MessageBox.Show(
-                        "Không thể kết nối SQL Server. Vui lòng kiểm tra Database.cs."
-                    );
-                    return;
-                }
-
-                Database.EnsureAdmin();
-
-                Application.Run(new FrmLogin());
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show(
-                    "Lỗi khởi động chương trình: " + ex.Message
-                );
-            }
-        }
+        ApplicationConfiguration.Initialize();
+        var preview = Preview.PreviewApplication.CreateAsync().GetAwaiter().GetResult();
+        if (args.Contains("--demo-admin")) preview.Store.Login("admin", "Admin@123");
+        Application.Run(new Preview.PreviewShell(preview));
     }
 }

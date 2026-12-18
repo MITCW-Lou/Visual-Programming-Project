@@ -1,3 +1,8 @@
 <Solution>
+  <Folder Name="/tests/">
+    <Project Path="tests/Module4.Tests/Module4.Tests.csproj" />
+    <Project Path="tests/Module3.Tests/Module3.Tests.csproj" />
+    <Project Path="tests/Preview.Tests/Preview.Tests.csproj" />
+  </Folder>
   <Project Path="VisualProgrammingProject/VisualProgrammingProject.csproj" />
 </Solution>
