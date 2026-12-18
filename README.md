@@ -1,23 +1,20 @@
 # Visual-Programming-Project
-A visual programming project carried out by students from UIT to fulfill the requirements of the coures.
 
-## unofficial_code — bản demo tích hợp offline
+A visual programming project carried out by students from UIT to fulfill the requirements of the course.
 
-Nhánh này ghép source của 4 module và có trang chính dùng chung tài khoản/dữ liệu mẫu.
-Không kết nối SQL Server, không sửa database và không điều khiển phần cứng.
+## Module 1 — Quản lý Tài khoản, Phòng và Người thuê
 
-Chạy `dotnet run --project VisualProgrammingProject -- --demo-admin` hoặc mở `Run-UnofficialDemo.cmd`.
-Admin: `admin / Admin@123`. Tenant: `tenant1`, `tenant2`, `tenant3` với mật khẩu `Tenant@123`.
+Module WinForms C# kết hợp SQL Server, phụ trách quản lý tài khoản đăng nhập, phân quyền Admin/Tenant, thông tin phòng, người thuê và hợp đồng thuê phòng.
 
-Xem [phạm vi tích hợp, khác biệt với code SQL và kịch bản thử](docs/UNOFFICIAL_PREVIEW.md).
-Hướng dẫn từng module bên dưới mô tả bản độc lập; nhánh này mở thẳng trang chính tích hợp.
+Các chức năng chính:
+- Đăng nhập, đăng xuất và phân quyền Admin/Tenant.
+- Quản lý phòng: xem, thêm, sửa và cập nhật trạng thái phòng.
+- Quản lý thông tin người thuê và tài khoản người thuê.
+- Tạo và gia hạn hợp đồng thuê phòng.
+- Hỗ trợ người thuê xác nhận hợp đồng trực tuyến, tạo PDF và lưu trữ hợp đồng trên Google Drive.
 
-## Module 4 — Thông báo, Bảo trì và An ninh
+Hướng dẫn cài đặt, cấu trúc, chức năng, cơ sở dữ liệu và kiểm thử: [docs/MODULE1.md](docs/MODULE1.md).
 
-Demo WinForms độc lập database, có tài khoản Admin/Tenant mô phỏng.
-Chạy `dotnet run --project VisualProgrammingProject`, sau đó chọn **Mở Module 4**.
-
-Hướng dẫn chức năng, kiểm thử và tích hợp: [docs/MODULE4.md](docs/MODULE4.md).
 ## Module 3 - Quản lý Tài chính (Người 3)
 
 Demo WinForms độc lập database với dữ liệu mẫu (hóa đơn, thanh toán, công nợ, nhắc đóng tiền, doanh thu) và tài khoản Admin / Tenant mô phỏng.
@@ -27,3 +24,10 @@ Chạy ứng dụng bằng Visual Studio 2026 (`Visual Programming Project.slnx`
 Chạy kiểm thử: `dotnet run --project tests/Module3.Tests`.
 
 Chi tiết chức năng, phân quyền và hướng dẫn tích hợp SQL Server: [docs/MODULE3.md](docs/MODULE3.md).
+
+## Module 4 — Thông báo, Bảo trì và An ninh
+
+Demo WinForms độc lập database, có tài khoản Admin/Tenant mô phỏng. Chạy `dotnet run --project VisualProgrammingProject`, sau đó chọn **Mở Module 4**.
+
+Hướng dẫn chức năng, kiểm thử và tích hợp: [docs/MODULE4.md](docs/MODULE4.md).
+
