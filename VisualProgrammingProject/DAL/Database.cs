@@ -12,7 +12,7 @@ namespace VisualProgrammingProject.DAL
 
         public static SqlConnection GetConnection()
         {
-            return new SqlConnection(connectionString);
+            return new SqlConnection(Environment.GetEnvironmentVariable("SMARTSTAY_SQL_CONNECTION") ?? connectionString);
         }
 
         public static DataTable GetData(string sql, params SqlParameter[] parameters)

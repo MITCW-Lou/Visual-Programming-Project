@@ -148,7 +148,6 @@ public sealed class FrmInvoices : ModuleListForm
         if (Grid.ClientSize.Width <= 0)
             return;
 
-        // Keep the invoice and its payment action visible. The detail dialog shows the full breakdown.
         string[] optionalProperties =
         [
             nameof(InvoiceRow.ServiceFee), nameof(InvoiceRow.Water), nameof(InvoiceRow.Electricity),

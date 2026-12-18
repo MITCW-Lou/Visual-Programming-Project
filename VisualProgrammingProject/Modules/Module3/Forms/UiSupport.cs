@@ -233,7 +233,7 @@ public abstract class ModuleListForm : Form
         var rows = items.ToList();
         Grid.DataSource = rows;
         countLabel.Text = string.IsNullOrWhiteSpace(extraSummary)
-            ? $"{rows.Count} bản ghi | Dữ liệu mô phỏng trong bộ nhớ"
+            ? $"{rows.Count} bản ghi"
             : $"{rows.Count} bản ghi | {extraSummary}";
     }
 

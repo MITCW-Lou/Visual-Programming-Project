@@ -26,7 +26,9 @@ public interface IPaymentRepository
     Task<Payment> CreateAsync(Payment payment, CancellationToken ct = default);
 }
 
-// Có thể triển khai lại sau này bằng cách ghi thẳng vào bảng Notifications (NotificationCategory.Payment) của Module 4.
+// Lưu khoản thu và cập nhật trạng thái hóa đơn trong cùng giao dịch.
+internal interface IAtomicPaymentRepository : IPaymentRepository { }
+
 public interface IPaymentReminderRepository
 {
     Task<IReadOnlyList<PaymentReminder>> ListAsync(int? tenantId = null, CancellationToken ct = default);
