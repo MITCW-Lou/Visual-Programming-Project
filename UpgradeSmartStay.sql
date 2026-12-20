@@ -353,6 +353,10 @@ END;
 GO
 
 
+IF COL_LENGTH('dbo.Tenants','DateOfBirth') IS NULL
+    ALTER TABLE dbo.Tenants ADD DateOfBirth date NULL;
+IF COL_LENGTH('dbo.Tenants','Gender') IS NULL
+    ALTER TABLE dbo.Tenants ADD Gender nvarchar(20) NULL;
 IF COL_LENGTH('dbo.Rooms','Capacity') IS NULL
     ALTER TABLE dbo.Rooms ADD Capacity int NOT NULL DEFAULT 2 CHECK(Capacity BETWEEN 1 AND 20);
 IF COL_LENGTH('dbo.LaundryBookings','WashMode') IS NULL
