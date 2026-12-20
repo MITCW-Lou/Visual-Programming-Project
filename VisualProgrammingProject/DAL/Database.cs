@@ -11,6 +11,11 @@ namespace VisualProgrammingProject.DAL
      Environment.GetEnvironmentVariable("SMARTSTAY_SQL_CONNECTION")
      ?? @"Data Source=localhost\SQL2025DEV;Initial Catalog=SmartBoardingHouseDB;Integrated Security=True;TrustServerCertificate=True;";
 
+        public static SqlConnection GetConnection()
+        {
+            return new SqlConnection(connectionString);
+        }
+
         public static DataTable GetData(string sql, params SqlParameter[] parameters)
         {
             using SqlConnection conn = GetConnection();
