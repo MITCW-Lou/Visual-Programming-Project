@@ -1,0 +1,82 @@
+using Microsoft.Data.SqlClient;
+using VisualProgrammingProject.Preview;
+using VisualProgrammingProject.DAL;
+using VisualProgrammingProject.Modules.Module4.DTO;
+using VisualProgrammingProject.Modules.Module3.Models;
+using System.Text.RegularExpressions;
+
+internal static partial class Program
+{
+    private static async Task SqlIntegration()
+    {
+        var live = PreviewApplication.CreateSql();
+        Check(live.Store.UsesSql && live.Store.Accounts.Any(a => a.Active && a.Role=="Admin"),"SQL database readable with active admin");
+        string name = "SmartStayTest_" + Guid.NewGuid().ToString("N");
+        const string key = "SMARTSTAY_SQL_CONNECTION";
+        string? previous = Environment.GetEnvironmentVariable(key);
+        var builder = new SqlConnectionStringBuilder(@"Server=(localdb)\MSSQLLocalDB;Database=master;Integrated Security=True;TrustServerCertificate=True");
+        using var master = new SqlConnection(builder.ConnectionString);
+        master.Open();
+        new SqlCommand($"CREATE DATABASE [{name}]",master).ExecuteNonQuery();
+        try
+        {
+            builder.InitialCatalog = name;
+            Environment.SetEnvironmentVariable(key,builder.ConnectionString);
+            using (var db = Database.GetConnection())
+            {
+                db.Open();
+                foreach (string batch in Regex.Split(File.ReadAllText("UpgradeSmartStay.sql"),@"(?im)^GO\s*$"))
+                    if (!string.IsNullOrWhiteSpace(batch)) new SqlCommand(batch,db).ExecuteNonQuery();
+            }
+            Database.EnsureAdmin();
+            var app = PreviewApplication.CreateSql();
+            var s = app.Store;
+            Check(s.Login("admin","Admin@123"),"SQL admin login");
+            var user = s.SaveTenant(null,"test","Nguyễn An","Tenant@123");
+            int tenant = user.TenantId!.Value;
+            var room = s.SaveRoom(null,"A101",2100000,2,false);
+            var contract = s.AddContract(tenant,room.Id,DateTime.Today.AddDays(-1),DateTime.Today.AddMonths(6),room.Price);
+            s.ExtendContract(contract.Id,DateTime.Today.AddMonths(7));
+            s.SaveMachine(null,"Máy giặt 01",false);
+            var invoice = await app.Finance.Invoices.CreateAsync(tenant,DateTime.Today.Month,DateTime.Today.Year,room.Price,0,20,3500,0,2,15000,150000,DateTime.Today.AddDays(5),"SQL");
+            await app.Finance.Payments.RecordPaymentAsync(invoice.Id,1000000,PaymentMethod.Cash,"Partial");
+            await app.Finance.Debt.SendReminderAsync(invoice.Id,"Nhắc thanh toán cá nhân");
+            await app.Community.Access.SetPermissionAsync(tenant,true);
+            await app.Community.Notifications.SaveAsync(new NotificationDTO { Title="Thông báo",Content="Kiểm tra SQL" });
+            app = PreviewApplication.CreateSql();
+            s = app.Store;
+            Check(s.Login("test","Tenant@123") && s.Contracts.Single().End==DateTime.Today.AddMonths(7),"Tenant and contract persisted");
+            Check((await app.Finance.Invoices.ListAsync()).Single().Id==invoice.Id && (await app.Finance.Debt.ListRemindersAsync()).Count==1,"SQL invoice, payment and reminder");
+            s.JoinQueue();
+            s.StartWash(s.Washes.Single().Id,"Nhanh");
+            Check(PreviewApplication.CreateSql().Store.Washes.Single().Status=="Đang giặt","Wash persisted");
+            s.FinishWash(s.Washes.Single().Id,false);
+            var request = await app.Community.Maintenance.CreateAsync(new MaintenanceRequestDTO { Room="A101",Title="Hỏng đèn",Description="Đèn không sáng" });
+            var post = await app.Community.LostFound.CreateAsync(new LostFoundItemDTO { Title="Mất chìa khóa",Description="Chìa khóa phòng",Location="Sảnh",Contact="0123456789" });
+            Check((await app.Community.Access.SimulateAsync(true)).DoorOpened,"Access granted");
+            Check(!(await app.Community.Access.SimulateAsync(false)).DoorOpened,"Fingerprint failure");
+            app = PreviewApplication.CreateSql();
+            s = app.Store;
+            Check(s.Login("admin","Admin@123") && s.Washes.Single().Status=="Hoàn thành","Wash completed");
+            Check((await app.Community.Access.GetHistoryAsync()).Count==2,"Access logs persisted");
+            await app.Community.Access.SetPermissionAsync(tenant,false);
+            await app.Community.Maintenance.ProcessAsync(request.Id,MaintenanceStatus.InProgress,"Đã tiếp nhận");
+            await app.Community.LostFound.UpdateStatusAsync(post.Id,LostFoundStatus.Resolved);
+            var notice = (await app.Community.Notifications.SearchAsync()).Single();
+            notice.Title="Thông báo mới";
+            await app.Community.Notifications.SaveAsync(notice);
+            Check((await app.Community.Notifications.GetAsync(notice.Id)).Title==notice.Title,"Notice updated");
+            await app.Community.Notifications.DeleteAsync(notice.Id);
+            Check((await app.Community.Notifications.SearchAsync()).Count==0,"Notice removed");
+            Check((await app.Community.Maintenance.GetAsync(request.Id)).Status==MaintenanceStatus.InProgress &&
+                (await app.Community.LostFound.GetAsync(post.Id)).Status==LostFoundStatus.Resolved,"Maintenance and lost/found updated");
+            Check(s.Login("test","Tenant@123") && !(await app.Community.Access.SimulateAsync(true)).DoorOpened,"Revocation");
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable(key,previous);
+            SqlConnection.ClearAllPools();
+            new SqlCommand($"DROP DATABASE [{name}]",master).ExecuteNonQuery();
+        }
+    }
+}

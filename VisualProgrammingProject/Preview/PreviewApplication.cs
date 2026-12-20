@@ -1,5 +1,6 @@
 using VisualProgrammingProject.Modules.Module3;
 using VisualProgrammingProject.Modules.Module4;
+using VisualProgrammingProject.Modules.Module4.DAO;
 using M3Mock = VisualProgrammingProject.Modules.Module3.Repositories.Mock;
 using M4Mock = VisualProgrammingProject.Modules.Module4.DAO.Mock;
 
@@ -12,6 +13,15 @@ public sealed class PreviewApplication
     public Module4Composition Community { get; }
     private PreviewApplication(PreviewStore store, Module3Composition finance, Module4Composition community)
     { Store = store; Finance = finance; Community = community; }
+    public static PreviewApplication CreateSql()
+    {
+        var store = new PreviewStore(usesSql: true);
+        var access = new SqlAccessDAO();
+        var community = new Module4Composition(store, new SqlNotificationDAO(), new SqlMaintenanceDAO(),
+            new SqlLostFoundDAO(), access, access, store.AccessTenants);
+        return new(store, Module3Composition.CreateSql(store), community);
+    }
+
     public static async Task<PreviewApplication> CreateAsync()
     {
         var store = new PreviewStore();

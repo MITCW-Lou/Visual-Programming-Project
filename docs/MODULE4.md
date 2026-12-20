@@ -13,10 +13,10 @@ dotnet run --project VisualProgrammingProject -- --module4
 Tham số `--module4` mở trực tiếp Module 4 để học/test, không yêu cầu SQL.
 Chọn tài khoản mô phỏng và mở chức năng. Đóng cửa sổ chức năng để đổi tài khoản.
 Các cửa sổ mở dạng modal nên không đổi vai trò trong lúc sửa dữ liệu.
-Thoát ứng dụng sẽ mất các thay đổi của Module 4.
+Chỉ khi dùng --module4, dữ liệu thử mới mất khi thoát.
 
 Chạy không có tham số mở PreviewShell với giao diện Guna UI2. Module 4 dùng
-chung tài khoản và dữ liệu trong bộ nhớ của PreviewStore. Chạy riêng với
+chung phiên đăng nhập của PreviewStore và lưu dữ liệu trong SQL Server. Chạy riêng với
 --module4 dùng bộ đổi vai trò và các tài khoản dưới đây.
 
 | Tài khoản mẫu | UserID | TenantID | Quyền ra vào ban đầu |
@@ -25,7 +25,7 @@ chung tài khoản và dữ liệu trong bộ nhớ của PreviewStore. Chạy r
 | Nguyễn An / P101 | 2 | 101 | Được phép |
 | Trần Bình / P102 | 3 | 102 | Không được phép |
 
-Không sử dụng SQL Server, connection string, database thật, SDK vân tay hay thiết bị cửa.
+Chế độ --module4 không kết nối SQL. Vân tay và mở cửa luôn là mô phỏng.
 Không thu thập dữ liệu sinh trắc học. Các kết quả mở cửa chỉ là kết quả mô phỏng.
 
 ## Chức năng và quyền
@@ -78,7 +78,7 @@ DAO trả bản sao DTO để việc sửa ô nhập hoặc đối tượng bên
 kho dữ liệu. Đã bỏ MemoryTable generic dùng chung và reflection khi lấy Id của dòng.
 Điều kiện vân tay được trình bày bằng if/else: sai vân tay, không có quyền, hoặc được phép.
 
-Giữ async/await và interface Repository để có thể thay DAO bộ nhớ bằng SQL sau này;
+Giữ async/await và interface Repository để dùng chung BUS cho SQL và bộ nhớ.
 không chép phần Provider/Stored Procedure của BT05 trong lần refactor này.
 `Mock*Repository` chính là các lớp DAO mẫu, mỗi nhóm có một file riêng.
 `Module4Composition` tạo một bộ DAO/BUS dùng chung trong phiên. GUI không đọc danh sách
@@ -96,29 +96,29 @@ Namespace đổi: Forms -> GUI, Services -> BUS, Models -> DTO, Repositories -> 
 và CreateAsync của bảo trì/thất lạc nhận DTO. Cần cập nhật using và các nơi gọi API
 này khi ghép với unofficial_code; không giữ đồng thời hai bản Module 4 trong project.
 
-## Tích hợp Module 1
+## Tích hợp SQL Server và Module 1
 
-1. Cài đặt `ICurrentUserContext` từ phiên đăng nhập thật: `Current` gồm UserId,
-   TenantId, DisplayName, Role. Dùng danh tính được hệ thống xác thực, không lấy từ form nhập.
-2. Cung cấp danh sách cư dân hợp lệ cho `tenantDirectory` tại composition root.
-   Demo dùng snapshot hai cư dân. Khi hệ thống chung có quản lý cư dân động, nạp lại
-   danh sách tại vòng đời phiên phù hợp hoặc bổ sung provider danh sách ở tầng composition/service.
-3. Tạo `Module4Composition` với context và repository của ứng dụng chung. Mở bốn Form
-   bằng BUS và `Authorization` tương ứng. Bỏ `FrmModule4Demo` và launcher khi
-   navigation thật đã sẵn sàng; không phải sửa bốn form nghiệp vụ.
-4. Đóng cửa sổ nghiệp vụ khi đăng xuất/đổi phiên. Không dùng role switcher demo trong bản thật.
+Chạy ứng dụng bình thường để dùng Guna UI và SQL. Tài khoản, vai trò và TenantID lấy từ Users và Tenants.
+PreviewApplication.CreateSql tạo DAO trong DAO/SqlDao.cs và chuyển vào BUS. Cả bốn form dùng chung phiên đăng nhập.
+Tham số --module4 chỉ dành cho bài thực hành độc lập trong bộ nhớ.
 
-## Tích hợp SQL Server sau này
+Máy hiện tại dùng Windows Authentication, server (localdb)\MSSQLLocalDB, database SQL2025DEV.
+Máy khác có thể đặt SMARTSTAY_SQL_CONNECTION trỏ tới database riêng. Ví dụ cho cấu hình cũ trong PowerShell
 
-Chưa có script hoặc lớp kết nối SQL trong giai đoạn này. Tạo các lớp
-`SqlNotificationRepository`, `SqlMaintenanceRepository`, `SqlLostFoundRepository`,
-`SqlAccessLogRepository`, `SqlAccessPermissionRepository` thực hiện các interface hiện có,
-rồi thay dependency tại composition root. Không cần thay giao diện hoặc logic nghiệp vụ
-cho việc thay nơi lưu dữ liệu.
+    $env:SMARTSTAY_SQL_CONNECTION = 'Server=localhost\SQL2025DEV;Database=SmartBoardingHouseDB;Integrated Security=True;TrustServerCertificate=True'
+    sqlcmd -S 'localhost\SQL2025DEV' -d SmartBoardingHouseDB -E -C -b -i UpgradeSmartStay.sql
+    dotnet run --project VisualProgrammingProject
 
-| Bảng dự kiến | Model | Trường chính |
+Chạy script trên database đã chọn. Script bổ sung bảng và cột còn thiếu, giữ dữ liệu hiện có và không tạo tài khoản mặc định.
+Cần có tài khoản quản trị trong Users để đăng nhập. Không chạy script dữ liệu mẫu trên database đang sử dụng.
+
+Kiểm thử từ thư mục gốc bằng lệnh dưới đây. Bài kiểm thử đọc cấu hình hiện tại rồi tạo và xóa một database riêng trên LocalDB.
+
+    dotnet run --project tests/Preview.Tests -- --sql
+
+| Bảng SQL | Model | Trường chính |
 |---|---|---|
-| Notifications | NotificationDTO | Id, Title, Content, Category, CreatedByUserId, CreatedAt, UpdatedAt |
+| AppNotifications | NotificationDTO | Id, Title, Content, Category, CreatedByUserId, CreatedAt, UpdatedAt |
 | MaintenanceRequests | MaintenanceRequestDTO | Id, TenantId, Room, Title, Description, Status, ProcessingNotes, CreatedAt, UpdatedAt |
 | LostFoundItems | LostFoundItemDTO | Id, PostedByUserId, TenantId (nullable), Title, Description, Location, Contact, Type, Status, CreatedAt, UpdatedAt |
 | AccessLogs | AccessLogDTO | Id, UserId, TenantId, OccurredAt, Result, DoorOpened, Reason |
@@ -174,4 +174,4 @@ Kịch bản feedback nhanh:
 
 Đã triển khai bốn form, BUS phân quyền, mock repository, dữ liệu mẫu, demo role switcher,
 test harness và tài liệu tích hợp. Build Debug và Release được kiểm tra trong quá trình bàn giao.
-SQL Server, database chung, đăng nhập thật và thiết bị thật thuộc giai đoạn sau.
+Bản chính dùng SQL Server và đăng nhập chung. Chưa kết nối thiết bị thật.

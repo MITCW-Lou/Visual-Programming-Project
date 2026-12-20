@@ -12,8 +12,15 @@ internal static class Program
             Application.Run(new Modules.Module4.GUI.FrmModule4Demo(module, context));
             return;
         }
-        var preview = Preview.PreviewApplication.CreateAsync().GetAwaiter().GetResult();
-        if (args.Contains("--demo-admin")) preview.Store.Login("admin", "Admin@123");
-        Application.Run(new Preview.PreviewShell(preview));
+        try
+        {
+            var app = Preview.PreviewApplication.CreateSql();
+            Application.Run(new Preview.PreviewShell(app));
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show("Kiểm tra SMARTSTAY_SQL_CONNECTION và UpgradeSmartStay.sql.\n" + ex.Message,
+                "SmartStay", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
     }
 }

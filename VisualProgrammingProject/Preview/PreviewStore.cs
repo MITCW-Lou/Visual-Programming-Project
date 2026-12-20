@@ -13,8 +13,8 @@ public sealed record PreviewWash(int Id, int TenantId, int MachineId, string Mod
 public sealed record PreviewQueue(int Id, int TenantId, DateTime Created);
 public sealed record PreviewMessage(int TenantId, string Text, DateTime Created);
 
-// Offline-only preview state. No original SQL DAL is called by these workflows.
-public sealed class PreviewStore :
+// Shared Guna form state. SQL writes run in PreviewStore.Sql.cs. Tests use the parameterless constructor.
+public sealed partial class PreviewStore :
     VisualProgrammingProject.Modules.Module3.Helpers.ICurrentUserContext,
     VisualProgrammingProject.Modules.Module4.Helpers.ICurrentUserContext,
     VisualProgrammingProject.Modules.Module3.Repositories.Interfaces.ITenantBillingDirectory
@@ -56,6 +56,7 @@ public sealed class PreviewStore :
     }
     public bool Login(string username, string password)
     {
+        Reload();
         var user = Accounts.Find(x => x.Active && x.Username.Equals(username.Trim(), StringComparison.OrdinalIgnoreCase));
         if (user == null || !PasswordHelper.VerifyPassword(password, user.PasswordHash)) return false;
         Current = user; Session.UserID = user.UserId; Session.TenantID = user.TenantId; Session.Username = user.Username; Session.Role = user.Role;
@@ -81,6 +82,9 @@ public sealed class PreviewStore :
     public string TenantName(int id) => Accounts.Find(x => x.TenantId == id)?.Name ?? $"Tenant {id}";
     public string RoomName(int id) => Rooms.Find(x => x.Id == id)?.Name ?? "—";
     public PreviewAccount SaveTenant(int? id, string username, string name, string password, string phone = "", string email = "", string citizenId = "")
+        => Change(() => SaveTenantCore(id, username, name, password, phone, email, citizenId));
+
+    private PreviewAccount SaveTenantCore(int? id, string username, string name, string password, string phone = "", string email = "", string citizenId = "")
     {
         RequireAdmin(); username = Required(username, "Tài khoản"); name = Required(name, "Họ tên");
         if (Accounts.Any(x => x.UserId != id && x.Username.Equals(username, StringComparison.OrdinalIgnoreCase))) throw new ArgumentException("Tên đăng nhập đã tồn tại.");
@@ -91,11 +95,16 @@ public sealed class PreviewStore :
         }
         var saved = new PreviewAccount(old?.UserId ?? nextUser++, old?.TenantId ?? nextTenant++, username, name,
             password.Length > 0 ? PasswordHelper.HashPassword(password) : old!.PasswordHash, "Tenant", old?.Active ?? true, phone.Trim(), email.Trim(), citizenId.Trim());
+        if (UsesSql) saved = StoreAccount(saved,old == null);
         if (old != null) Accounts.Remove(old); Accounts.Add(saved); RefreshDirectory(); return saved;
     }
     public void ToggleTenant(int userId)
+        => Change(() => ToggleTenantCore(userId));
+
+    private void ToggleTenantCore(int userId)
     {
         RequireAdmin(); var old = Accounts.Single(x => x.UserId == userId && x.Role == "Tenant");
+        if (UsesSql) Exec("UPDATE dbo.Users SET IsActive=@p0 WHERE UserID=@p1",!old.Active,userId);
         Accounts[Accounts.IndexOf(old)] = old with { Active = !old.Active }; RefreshDirectory();
     }
     private void RefreshDirectory()
@@ -104,6 +113,9 @@ public sealed class PreviewStore :
         foreach (var user in Accounts.Where(x => x.Role == "Tenant" && x.Active)) AccessTenants.Add(new(user.UserId, user.TenantId, user.Name, M4.UserRole.Tenant));
     }
     public PreviewRoom SaveRoom(int? id, string name, decimal price, int capacity, bool maintenance, int floor = 1, decimal area = 20)
+        => Change(() => SaveRoomCore(id, name, price, capacity, maintenance, floor, area));
+
+    private PreviewRoom SaveRoomCore(int? id, string name, decimal price, int capacity, bool maintenance, int floor = 1, decimal area = 20)
     {
         RequireAdmin(); name = Required(name, "Tên phòng");
         if (price < 0 || capacity < 1 || capacity > 20) throw new ArgumentException("Giá phải >= 0, sức chứa từ 1 đến 20.");
@@ -112,15 +124,31 @@ public sealed class PreviewStore :
         var old = id == null ? null : Rooms.Single(x => x.Id == id);
         if (ActiveContracts().Count(x => x.RoomId == id) > capacity) throw new ArgumentException("Sức chứa nhỏ hơn số người đang thuê.");
         var saved = new PreviewRoom(old?.Id ?? nextRoom++, name, price, capacity, maintenance, floor, area);
+        if (UsesSql)
+        {
+            string status = maintenance ? "Maintenance" : "Available";
+            if (old == null)
+                saved = saved with { Id = Exec("INSERT dbo.Rooms(RoomName,MonthlyRent,Capacity,Status,Floor,Area) OUTPUT inserted.RoomID VALUES(@p0,@p1,@p2,@p3,@p4,@p5)",name,price,capacity,status,floor,area) };
+            else
+                Exec("UPDATE dbo.Rooms SET RoomName=@p0,MonthlyRent=@p1,Capacity=@p2,Status=@p3,Floor=@p4,Area=@p5 WHERE RoomID=@p6",name,price,capacity,status,floor,area,id);
+            RoomStatus(saved.Id);
+        }
         if (old != null) Rooms.Remove(old); Rooms.Add(saved); return saved;
     }
     public void DeleteRoom(int id)
+        => Change(() => DeleteRoomCore(id));
+
+    private void DeleteRoomCore(int id)
     {
         RequireAdmin(); if (Contracts.Any(x => x.RoomId == id)) throw new ArgumentException("Không xóa phòng đã có hợp đồng; hãy đánh dấu bảo trì.");
+        if (UsesSql) Exec("DELETE dbo.Rooms WHERE RoomID=@p0",id);
         if (Rooms.RemoveAll(x => x.Id == id) == 0) throw new ArgumentException("Không tìm thấy phòng.");
     }
     private IEnumerable<PreviewContract> ActiveContracts() => Contracts.Where(x => x.Active && x.Start <= DateTime.Today && x.End >= DateTime.Today);
     public PreviewContract AddContract(int tenantId, int roomId, DateTime start, DateTime end, decimal price)
+        => Change(() => AddContractCore(tenantId, roomId, start, end, price));
+
+    private PreviewContract AddContractCore(int tenantId, int roomId, DateTime start, DateTime end, decimal price)
     {
         RequireAdmin();
         if (!Accounts.Any(x => x.TenantId == tenantId && x.Active)) throw new ArgumentException("Người thuê không hợp lệ/đã khóa.");
@@ -129,20 +157,37 @@ public sealed class PreviewStore :
         if (room.Maintenance) throw new ArgumentException("Phòng đang bảo trì.");
         if (Contracts.Any(x => x.Active && x.TenantId == tenantId && x.Start <= end && x.End >= start)) throw new ArgumentException("Người thuê đã có hợp đồng trùng thời gian.");
         if (Contracts.Count(x => x.Active && x.RoomId == roomId && x.Start <= end && x.End >= start) >= room.Capacity) throw new ArgumentException("Phòng đã đủ sức chứa trong thời gian này.");
-        var contract = new PreviewContract(nextContract++, tenantId, roomId, start.Date, end.Date, price, true); Contracts.Add(contract); return contract;
+        var contract = new PreviewContract(nextContract++, tenantId, roomId, start.Date, end.Date, price, true);
+        if (UsesSql)
+        {
+            contract = contract with { Id = Exec("INSERT dbo.Contracts(TenantID,RoomID,StartDate,EndDate,RentPrice,Status) OUTPUT inserted.ContractID VALUES(@p0,@p1,@p2,@p3,@p4,'Active')",tenantId,roomId,start.Date,end.Date,price) };
+            RoomStatus(roomId);
+        }
+        Contracts.Add(contract); return contract;
     }
     public void ExtendContract(int id, DateTime end)
+        => Change(() => ExtendContractCore(id, end));
+
+    private void ExtendContractCore(int id, DateTime end)
     {
         RequireAdmin(); var old = Contracts.Single(x => x.Id == id);
         if (!old.Active || end.Date <= old.End) throw new ArgumentException("Hợp đồng phải còn hiệu lực và ngày mới phải sau ngày kết thúc cũ.");
         if (Contracts.Any(x => x.Id != id && x.Active && x.TenantId == old.TenantId && x.Start <= end && x.End > old.End)) throw new ArgumentException("Trùng lịch hợp đồng tiếp theo của người thuê.");
         var room = Rooms.Single(x => x.Id == old.RoomId);
         if (Contracts.Count(x => x.Id != id && x.Active && x.RoomId == old.RoomId && x.Start <= end && x.End > old.End) >= room.Capacity) throw new ArgumentException("Không đủ sức chứa để gia hạn.");
+        if (UsesSql) Exec("UPDATE dbo.Contracts SET EndDate=@p0 WHERE ContractID=@p1",end.Date,id);
+        RoomStatus(old.RoomId);
         Contracts[Contracts.IndexOf(old)] = old with { End = end.Date };
     }
     public void EndContract(int id)
+        => Change(() => EndContractCore(id));
+
+    private void EndContractCore(int id)
     {
-        RequireAdmin(); var old = Contracts.Single(x => x.Id == id); Contracts[Contracts.IndexOf(old)] = old with { Active = false };
+        RequireAdmin(); var old = Contracts.Single(x => x.Id == id);
+        if (UsesSql) Exec("UPDATE dbo.Contracts SET Status='Cancelled' WHERE ContractID=@p0",id);
+        RoomStatus(old.RoomId);
+        Contracts[Contracts.IndexOf(old)] = old with { Active = false };
     }
     public Task<IReadOnlyList<M3.TenantRoomInfo>> ListActiveContractsAsync(CancellationToken ct = default)
     {
@@ -158,17 +203,30 @@ public sealed class PreviewStore :
         => (await ListActiveContractsAsync(ct)).FirstOrDefault(x => x.TenantId == tenantId);
 
     public void SaveMachine(int? id, string name, bool maintenance)
+        => Change(() => SaveMachineCore(id, name, maintenance));
+
+    private void SaveMachineCore(int? id, string name, bool maintenance)
     {
         RequireAdmin(); name = Required(name, "Tên máy");
         if (Machines.Any(x => x.Id != id && x.Name.Equals(name, StringComparison.OrdinalIgnoreCase))) throw new ArgumentException("Tên máy đã tồn tại.");
         if (id != null && Washes.Any(x => x.MachineId == id && IsLive(x))) throw new ArgumentException("Máy đang có lượt đặt/giặt.");
-        if (id == null) Machines.Add(new(nextMachine++, name, maintenance));
+        string status = maintenance ? "Maintenance" : "Available";
+        if (UsesSql && id != null) Exec("UPDATE dbo.WashingMachines SET MachineName=@p0,Status=@p1 WHERE MachineID=@p2",name,status,id);
+        if (id == null)
+        {
+            int key = UsesSql ? Exec("INSERT dbo.WashingMachines(MachineName,Status) OUTPUT inserted.MachineID VALUES(@p0,@p1)",name,status) : nextMachine++;
+            Machines.Add(new(key,name,maintenance));
+        }
         else { var old = Machines.Single(x => x.Id == id); Machines[Machines.IndexOf(old)] = old with { Name = name, Maintenance = maintenance }; }
         ProcessQueue();
     }
     public void DeleteMachine(int id)
+        => Change(() => DeleteMachineCore(id));
+
+    private void DeleteMachineCore(int id)
     {
         RequireAdmin(); if (Washes.Any(x => x.MachineId == id)) throw new ArgumentException("Máy có lịch sử không thể xóa; hãy đặt bảo trì.");
+        if (UsesSql) Exec("DELETE dbo.WashingMachines WHERE MachineID=@p0",id);
         Machines.RemoveAll(x => x.Id == id);
     }
     public static bool IsLive(PreviewWash wash) => wash.Status is "Đã giữ chỗ" or "Đang giặt";
@@ -178,6 +236,9 @@ public sealed class PreviewStore :
         return Washes.Find(x => x.MachineId == id && IsLive(x))?.Status ?? "Sẵn sàng";
     }
     public PreviewWash Reserve(int machineId)
+        => Change(() => ReserveCore(machineId));
+
+    private PreviewWash ReserveCore(int machineId)
     {
         var tenantId = RequireTenant(); Tick();
         if (!ActiveContracts().Any(x => x.TenantId == tenantId)) throw new ArgumentException("Cần hợp đồng thuê đang hiệu lực để đặt máy.");
@@ -188,18 +249,32 @@ public sealed class PreviewStore :
     private PreviewWash ReserveFor(int tenantId, int machineId)
     {
         var wash = new PreviewWash(nextWash++, tenantId, machineId, "Chưa chọn", "Đã giữ chỗ", DateTime.Now.AddMinutes(5), 0);
-        Washes.Add(wash); Messages.Add(new(tenantId, $"Đã giữ {Machines.Single(x => x.Id == machineId).Name}. Xác nhận giặt trong 5 phút.", DateTime.Now)); return wash;
+        if (UsesSql)
+        {
+            int key = Exec("INSERT dbo.LaundryBookings(TenantID,MachineID,StartTime,EndTime,BookingStatus,ReservationExpiresAt) OUTPUT inserted.BookingID VALUES(@p0,@p1,GETDATE(),@p2,'Confirmed',@p2)",tenantId,machineId,wash.Due);
+            wash = wash with { Id=key };
+            Exec("UPDATE dbo.WashingMachines SET Status='InUse' WHERE MachineID=@p0",machineId);
+        }
+        Washes.Add(wash); Notify(tenantId, $"Đã giữ {Machines.Single(x => x.Id == machineId).Name}. Xác nhận giặt trong 5 phút."); return wash;
     }
     public void StartWash(int id, string mode)
+        => Change(() => StartWashCore(id, mode));
+
+    private void StartWashCore(int id, string mode)
     {
         int tenantId = RequireTenant(); Tick(); var old = Washes.Single(x => x.Id == id && x.TenantId == tenantId);
         if (old.Status != "Đã giữ chỗ") throw new ArgumentException("Chỉ có thể bắt đầu lượt đang giữ chỗ.");
         string code = mode switch { "Nhanh" => "QUICK", "Thường" => "NORMAL", "Kỹ" => "INTENSIVE", _ => mode };
         // Reuse the original branch's hardware-independent mode catalog (30/60/90 minutes).
         var selected = DAL.LaundryWashModeDAL.GetMode(old.MachineId, code) ?? throw new ArgumentException("Chọn chế độ giặt hợp lệ.");
-        Washes[Washes.IndexOf(old)] = old with { Mode = selected.DisplayName, Status = "Đang giặt", Due = DateTime.Now.AddMinutes(selected.DurationMinutes) };
+        var due = DateTime.Now.AddMinutes(selected.DurationMinutes);
+        if (UsesSql) Exec("UPDATE dbo.LaundryBookings SET WashMode=@p0,BookingStatus='InProgress',StartTime=GETDATE(),EndTime=@p1,ArrivalConfirmedAt=GETDATE() WHERE BookingID=@p2",selected.DisplayName,due,id);
+        Washes[Washes.IndexOf(old)] = old with { Mode = selected.DisplayName, Status = "Đang giặt", Due = due };
     }
     public void ContinueWash(int id, string mode)
+        => Change(() => ContinueWashCore(id, mode));
+
+    private void ContinueWashCore(int id, string mode)
     {
         int tenantId = RequireTenant(); Tick();
         var previous = Washes.Single(x => x.Id == id && x.TenantId == tenantId);
@@ -208,23 +283,40 @@ public sealed class PreviewStore :
         var next = Reserve(previous.MachineId); StartWash(next.Id, mode);
     }
     public void FinishWash(int id, bool cancel)
+        => Change(() => FinishWashCore(id, cancel));
+
+    private void FinishWashCore(int id, bool cancel)
     {
         int tenantId = RequireTenant(); var old = Washes.Single(x => x.Id == id && x.TenantId == tenantId);
         if (!IsLive(old)) throw new ArgumentException("Lượt giặt đã kết thúc.");
         if (cancel && old.Status != "Đã giữ chỗ") throw new ArgumentException("Máy đang giặt: dùng Trả máy / Hoàn tất.");
         if (!cancel && old.Status != "Đang giặt") throw new ArgumentException("Chưa bắt đầu giặt.");
+        CloseBooking(old,cancel ? "Cancelled" : "Completed",DateTime.Now);
         Washes[Washes.IndexOf(old)] = old with { Status = cancel ? "Đã hủy" : "Hoàn thành", Due = DateTime.Now };
         ProcessQueue();
     }
     public void JoinQueue()
+        => Change(() => JoinQueueCore());
+
+    private void JoinQueueCore()
     {
         int tenantId = RequireTenant(); Tick();
         if (!ActiveContracts().Any(x => x.TenantId == tenantId)) throw new ArgumentException("Cần hợp đồng đang hiệu lực.");
         if (Queue.Any(x => x.TenantId == tenantId) || Washes.Any(x => x.TenantId == tenantId && IsLive(x))) throw new ArgumentException("Bạn đã có lượt đặt/giặt hoặc hàng chờ.");
-        Queue.Add(new(nextQueue++, tenantId, DateTime.Now)); ProcessQueue();
+        int key = UsesSql ? Exec("INSERT dbo.LaundryQueue(TenantID,StartTime,EndTime,QueueStatus) OUTPUT inserted.QueueID VALUES(@p0,GETDATE(),DATEADD(minute,5,GETDATE()),'Waiting')",tenantId) : nextQueue++;
+        Queue.Add(new(key, tenantId, DateTime.Now)); ProcessQueue();
     }
-    public void LeaveQueue() { int id = RequireTenant(); Queue.RemoveAll(x => x.TenantId == id); }
+    public void LeaveQueue()
+        => Change(() => LeaveQueueCore());
+
+    private void LeaveQueueCore() { int id = RequireTenant(); if (UsesSql) Exec("UPDATE dbo.LaundryQueue SET QueueStatus='Cancelled' WHERE TenantID=@p0 AND QueueStatus='Waiting'",id); Queue.RemoveAll(x => x.TenantId == id); }
     public void Tick()
+    {
+        if (UsesSql && transaction == null && !Washes.Any(x => IsLive(x) && x.Due <= DateTime.Now)
+            && !(Queue.Count > 0 && Machines.Any(m => MachineStatus(m.Id) == "Sẵn sàng"))) return;
+        Change(TickCore);
+    }
+    private void TickCore()
     {
         for (int i = 0; i < Washes.Count; i++)
         {
@@ -232,7 +324,8 @@ public sealed class PreviewStore :
             if (IsLive(old) && old.Due <= DateTime.Now)
             {
                 string status = old.Status == "Đang giặt" ? "Hoàn thành" : "Hết hạn giữ chỗ";
-                Washes[i] = old with { Status = status }; Messages.Add(new(old.TenantId, $"Lượt #{old.Id}: {status}.", DateTime.Now));
+                CloseBooking(old,status == "Hoàn thành" ? "Completed" : "Expired",old.Due);
+                Washes[i] = old with { Status = status }; Notify(old.TenantId, $"Lượt #{old.Id}: {status}.");
             }
         }
         ProcessQueue();
@@ -241,9 +334,13 @@ public sealed class PreviewStore :
     {
         foreach (var item in Queue.OrderBy(x => x.Id).ToArray())
         {
-            if (!Accounts.Any(x => x.TenantId == item.TenantId && x.Active) || !ActiveContracts().Any(x => x.TenantId == item.TenantId)) { Queue.Remove(item); continue; }
+            if (!Accounts.Any(x => x.TenantId == item.TenantId && x.Active) || !ActiveContracts().Any(x => x.TenantId == item.TenantId)) {
+                if (UsesSql) Exec("UPDATE dbo.LaundryQueue SET QueueStatus='Expired' WHERE QueueID=@p0",item.Id);
+                Queue.Remove(item); continue;
+            }
             var machine = Machines.FirstOrDefault(x => MachineStatus(x.Id) == "Sẵn sàng");
             if (machine == null) break;
+            if (UsesSql) Exec("UPDATE dbo.LaundryQueue SET QueueStatus='Confirmed',MachineID=@p0 WHERE QueueID=@p1",machine.Id,item.Id);
             Queue.Remove(item); ReserveFor(item.TenantId, machine.Id);
         }
     }

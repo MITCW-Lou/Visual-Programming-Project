@@ -11,7 +11,7 @@ public sealed class PreviewRoomsForm : ModuleListForm
 {
     private readonly PreviewStore store;
     private readonly TextBox search = new() { Width = 200, PlaceholderText = "Tên phòng..." };
-    public PreviewRoomsForm(PreviewStore store) : base("Phòng trọ — dữ liệu mẫu chung")
+    public PreviewRoomsForm(PreviewStore store) : base("Phòng trọ")
     {
         this.store = store; store.RequireUser();
         Toolbar.Controls.Add(search); Toolbar.Controls.Add(Ui.Button("Tìm / Làm mới", RefreshAsync));
@@ -53,7 +53,7 @@ public sealed class PreviewTenantsForm : ModuleListForm
 {
     private readonly PreviewStore store;
     private readonly TextBox search = new() { Width = 220, PlaceholderText = "Tên hoặc tài khoản..." };
-    public PreviewTenantsForm(PreviewStore store) : base("Tài khoản & người thuê — demo")
+    public PreviewTenantsForm(PreviewStore store) : base("Tài khoản & người thuê")
     {
         this.store = store; store.RequireAdmin();
         Toolbar.Controls.Add(search); Toolbar.Controls.Add(Ui.Button("Tìm / Làm mới", RefreshAsync));
@@ -69,10 +69,10 @@ public sealed class PreviewTenantsForm : ModuleListForm
     }
     private async Task EditAsync(int? id)
     {
-        var old = store.Accounts.Find(x => x.UserId == id); using var edit = new EditorDialog("Người thuê / tài khoản demo");
+        var old = store.Accounts.Find(x => x.UserId == id); using var edit = new EditorDialog("Người thuê / tài khoản");
         edit.TextField("username", "Tên đăng nhập", old?.Username ?? ""); edit.TextField("name", "Họ tên", old?.Name ?? "");
         edit.PasswordField("password", old == null ? "Mật khẩu (>=6 ký tự)" : "Mật khẩu mới (trống: giữ)");
-        edit.TextField("phone", "Điện thoại", old?.Phone ?? ""); edit.TextField("email", "Email", old?.Email ?? ""); edit.TextField("citizen", "CCCD (mẫu)", old?.CitizenId ?? "");
+        edit.TextField("phone", "Điện thoại", old?.Phone ?? ""); edit.TextField("email", "Email", old?.Email ?? ""); edit.TextField("citizen", "CCCD", old?.CitizenId ?? "");
         edit.OnSave(() => { store.SaveTenant(id, edit.Value("username"), edit.Value("name"), edit.Value("password"), edit.Value("phone"), edit.Value("email"), edit.Value("citizen")); return Task.CompletedTask; });
         if (edit.ShowDialog(this) == DialogResult.OK) await RefreshAsync();
     }
@@ -87,7 +87,7 @@ public sealed class PreviewTenantsForm : ModuleListForm
 public sealed class PreviewContractsForm : ModuleListForm
 {
     private readonly PreviewStore store;
-    public PreviewContractsForm(PreviewStore store) : base("Hợp đồng thuê phòng — demo")
+    public PreviewContractsForm(PreviewStore store) : base("Hợp đồng thuê phòng")
     {
         this.store = store; store.RequireUser(); Toolbar.Controls.Add(Ui.Button("Làm mới", RefreshAsync));
         if (store.IsAdmin)

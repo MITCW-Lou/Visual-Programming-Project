@@ -2,7 +2,7 @@ using VisualProgrammingProject.Modules.Module4.DTO;
 
 namespace VisualProgrammingProject.Modules.Module4.DAO.Interfaces;
 
-// DAO trả DTO độc lập, tự cấp ID; có thể thay bằng SQL Repository sau này.
+// DAO trả DTO độc lập, tự cấp ID; hỗ trợ cả SQL Server và bộ nhớ.
 // Implementations must report missing updates/deletes and honor cancellation.
 public interface INotificationRepository
 {
