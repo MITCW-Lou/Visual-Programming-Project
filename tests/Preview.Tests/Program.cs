@@ -17,8 +17,8 @@ internal static partial class Program
             if (args.Contains("--ui") || args.Contains("--modern")) ApplicationConfiguration.Initialize();
             if (args.Contains("--sql"))
             {
-                SqlIntegration().GetAwaiter().GetResult();
                 ApplicationConfiguration.Initialize();
+                SqlIntegration().GetAwaiter().GetResult();
                 using var shell = new PreviewShell(PreviewApplication.CreateSql());
                 shell.StartPosition = FormStartPosition.Manual;
                 shell.Location = new Point(-20000, -20000);

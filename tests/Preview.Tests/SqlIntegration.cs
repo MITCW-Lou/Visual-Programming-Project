@@ -7,6 +7,40 @@ using System.Text.RegularExpressions;
 
 internal static partial class Program
 {
+    private static void CheckFinanceGrids(PreviewApplication app)
+    {
+        Exception? failure = null;
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                using var shell = new PreviewShell(app);
+                shell.StartPosition = FormStartPosition.Manual;
+                shell.Location = new Point(-20000, -20000);
+                shell.Show();
+                foreach (var route in new[] { "invoices", "payments" })
+                {
+                    shell.Navigate(route);
+                    var timeout = System.Diagnostics.Stopwatch.StartNew();
+                    while (timeout.ElapsedMilliseconds < 5000)
+                    {
+                        Application.DoEvents();
+                        if (Descendants(shell).OfType<DataGridView>().Any(g => g.Visible && g.Rows.Count == 1)) break;
+                        Thread.Sleep(20);
+                    }
+                    Check(Descendants(shell).OfType<DataGridView>().Any(g => g.Visible && g.Rows.Count == 1),
+                        $"SQL {route} grid displays the seeded row on open");
+                }
+                shell.Close();
+            }
+            catch (Exception ex) { failure = ex; }
+        });
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        thread.Join();
+        if (failure != null) throw failure;
+    }
+
     private static async Task SqlIntegration()
     {
         var live = PreviewApplication.CreateSql();
@@ -41,8 +75,13 @@ internal static partial class Program
             var invoice = await app.Finance.Invoices.CreateAsync(tenant,DateTime.Today.Month,DateTime.Today.Year,room.Price,0,20,3500,0,2,15000,150000,DateTime.Today.AddDays(5),"SQL");
             await app.Finance.Payments.RecordPaymentAsync(invoice.Id,1000000,PaymentMethod.Cash,"Partial");
             await app.Finance.Debt.SendReminderAsync(invoice.Id,"Nhắc thanh toán cá nhân");
+            Check((await app.Finance.Invoices.ListAsync(search:"")).Count == 1 &&
+                (await app.Finance.Payments.ListAsync(search:"  ")).Count == 1, "Blank searches show all authorized rows");
+            Check((await app.Finance.Invoices.ListAsync(search:" A101 ")).Count == 1 &&
+                (await app.Finance.Payments.ListAsync(search:"no-match")).Count == 0, "Nonempty searches still filter");
             await app.Community.Access.SetPermissionAsync(tenant,true);
             await app.Community.Notifications.SaveAsync(new NotificationDTO { Title="Thông báo",Content="Kiểm tra SQL" });
+            CheckFinanceGrids(app);
             app = PreviewApplication.CreateSql();
             s = app.Store;
             Check(s.Login("test","Tenant@123") && s.Contracts.Single().End==DateTime.Today.AddMonths(7),"Tenant and contract persisted");
