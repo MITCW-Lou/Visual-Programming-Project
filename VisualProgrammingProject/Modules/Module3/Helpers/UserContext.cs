@@ -2,6 +2,11 @@ using VisualProgrammingProject.Modules.Module3.Models;
 
 namespace VisualProgrammingProject.Modules.Module3.Helpers;
 
+public sealed class SignedInUserContext(UserIdentity identity) : ICurrentUserContext
+{
+    public UserIdentity Current => identity;
+}
+
 // Module 1 có thể implement interface này từ phiên đăng nhập thật.
 public interface ICurrentUserContext
 {

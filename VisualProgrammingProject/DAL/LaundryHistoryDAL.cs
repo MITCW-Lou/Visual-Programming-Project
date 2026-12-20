@@ -2,13 +2,14 @@
 using System;
 using System.Data;
 using Microsoft.Data.SqlClient;
+using VisualProgrammingProject.DTO;
 
 namespace VisualProgrammingProject.DAL
 {
     public class LaundryHistoryDAL
     {
         // Lấy toàn bộ lịch sử sử dụng máy giặt
-        public static DataTable GetAll()
+        public static List<LaundryHistoryDTO> GetAll()
         {
             string sql = @"
                 SELECT
@@ -25,11 +26,11 @@ namespace VisualProgrammingProject.DAL
                     ON h.MachineID = m.MachineID
                 ORDER BY h.EndTime DESC";
 
-            return Database.GetData(sql);
+            return Database.GetData(sql).AsEnumerable().Select(DtoMapper.ToHistory).ToList();
         }
 
         // Lấy lịch sử của một người thuê
-        public static DataTable GetByTenant(int tenantID)
+        public static List<LaundryHistoryDTO> GetByTenant(int tenantID)
         {
             string sql = @"
                 SELECT
@@ -47,9 +48,9 @@ namespace VisualProgrammingProject.DAL
                 ORDER BY h.EndTime DESC";
 
             return Database.GetData(
-                sql,
-                new SqlParameter("@TenantID", tenantID)
-            );
+        sql,
+        new SqlParameter("@TenantID", tenantID))
+    .AsEnumerable().Select(DtoMapper.ToHistory).ToList();
         }
 
         // Tra cứu lịch sử theo máy giặt

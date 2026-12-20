@@ -11,8 +11,11 @@
 
   <ItemGroup>
     <PackageReference Include="FontAwesome.Sharp" Version="6.6.0" />
+    <PackageReference Include="Google.Apis.Auth" Version="1.80.0" />
+    <PackageReference Include="Google.Apis.Drive.v3" Version="1.79.0.4357" />
     <PackageReference Include="Guna.UI2.WinForms" Version="2.0.5.1" />
     <PackageReference Include="Microsoft.Data.SqlClient" Version="8.0.0" />
+    <PackageReference Include="QuestPDF" Version="2026.9.2" />
     <PackageReference Include="VietQR.Core" Version="1.0.8" />
   </ItemGroup>
 

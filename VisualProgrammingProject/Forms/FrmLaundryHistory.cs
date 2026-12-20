@@ -4,6 +4,7 @@ using System.Data;
 using System.Drawing;
 using System.Windows.Forms;
 using VisualProgrammingProject.DAL;
+using VisualProgrammingProject.DTO;
 using VisualProgrammingProject.Models;
 
 namespace VisualProgrammingProject.Forms
@@ -16,8 +17,7 @@ namespace VisualProgrammingProject.Forms
         private Button btnRefresh;
         private Label lblTitle;
 
-        private DataTable historyData;
-
+        private List<LaundryHistoryDTO>? historyData;
         public FrmLaundryHistory()
         {
             InitializeUI();
@@ -194,6 +194,11 @@ namespace VisualProgrammingProject.Forms
 
                 if (dgvHistory.Columns.Contains("Note"))
                     dgvHistory.Columns["Note"].HeaderText = "Ghi chú";
+
+                // Lịch sử của người thuê trước đây không có cột MachineID
+                if (!string.Equals(Session.Role, "Admin", StringComparison.OrdinalIgnoreCase)
+                    && dgvHistory.Columns.Contains("MachineID"))
+                    dgvHistory.Columns["MachineID"].Visible = false;
             }
             catch (Exception ex)
             {
@@ -214,37 +219,14 @@ namespace VisualProgrammingProject.Forms
                 if (historyData == null)
                     return;
 
-                if (!historyData.Columns.Contains("MachineName"))
-                {
-                    MessageBox.Show(
-                        "Dữ liệu lịch sử không có thông tin tên máy giặt.",
-                        "Thông báo",
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Warning
-                    );
-                    return;
-                }
+                string keyword = txtSearch.Text.Trim();
 
-                DataView view = historyData.DefaultView;
-
-                string keyword = txtSearch.Text.Trim()
-                    .Replace("'", "''")
-                    .Replace("[", "[[]")
-                    .Replace("%", "[%]")
-                    .Replace("*", "[*]");
-
-                if (string.IsNullOrWhiteSpace(keyword))
-                {
-                    view.RowFilter = "";
-                }
-                else
-                {
-                    view.RowFilter =
-                        "Convert(MachineName, 'System.String') LIKE '%"
-                        + keyword + "%'";
-                }
-
-                dgvHistory.DataSource = view;
+                dgvHistory.DataSource = string.IsNullOrWhiteSpace(keyword)
+                    ? historyData
+                    : historyData
+                        .Where(h => h.MachineName.Contains(
+                            keyword, StringComparison.OrdinalIgnoreCase))
+                        .ToList();
             }
             catch (Exception ex)
             {

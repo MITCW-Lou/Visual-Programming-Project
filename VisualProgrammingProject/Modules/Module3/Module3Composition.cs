@@ -37,4 +37,9 @@ public sealed class Module3Composition
         await MockSeedData.PopulateAsync(invoices, payments, reminders);
         return new(context, directory, invoices, payments, reminders);
     }
+    public static Module3Composition CreateSql(ICurrentUserContext context)
+    {
+        var repo = new Repositories.SqlFinanceRepository();
+        return new(context, repo, repo, repo, repo);
+    }
 }

@@ -7,12 +7,11 @@ namespace VisualProgrammingProject.DAL
 {
     public static class Database
     {
-        public static SqlConnection GetConnection()
-        {
-            // unofficial_code is an offline preview. Original DAL source is retained,
-            // but accidental navigation must never connect to a real database.
-            throw new InvalidOperationException("Bản unofficial_code chạy offline. Hãy dùng màn hình demo tích hợp.");
-        }
+        private static readonly string ConnectionString =
+            Environment.GetEnvironmentVariable("SMARTSTAY_CONNECTION")
+            ?? @"Data Source=localhost\SQL2025DEV;Initial Catalog=SmartBoardingHouseDB;Integrated Security=True;Trust Server Certificate=True";
+
+        public static SqlConnection GetConnection() => new SqlConnection(ConnectionString);
 
         public static DataTable GetData(string sql, params SqlParameter[] parameters)
         {

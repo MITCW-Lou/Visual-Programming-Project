@@ -6,7 +6,7 @@ using VisualProgrammingProject.Modules.Module3.Repositories.Interfaces;
 namespace VisualProgrammingProject.Modules.Module3.Repositories;
 
 internal sealed class SqlFinanceRepository : ITenantBillingDirectory, IInvoiceRepository,
-    IAtomicPaymentRepository, IPaymentReminderRepository
+    IPaymentRepository, IPaymentReminderRepository
 {
     private const string ContractSelect = """
         SELECT t.TenantID,t.UserID,c.ContractID,t.FullName,r.RoomName,c.RentPrice

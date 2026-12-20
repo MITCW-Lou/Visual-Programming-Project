@@ -114,19 +114,7 @@ namespace VisualProgrammingProject.Forms
 
         private void LoadContracts()
         {
-            dgvContracts.DataSource = Database.GetData(
-                @"SELECT C.ContractID,
-                         R.RoomName,
-                         C.StartDate,
-                         C.EndDate,
-                         C.RentPrice,
-                         C.Status
-                  FROM Contracts C
-                  JOIN Rooms R ON C.RoomID = R.RoomID
-                  WHERE C.TenantID = @TenantID
-                  ORDER BY C.StartDate DESC",
-                new SqlParameter("@TenantID", Session.TenantID)
-            );
+            dgvContracts.DataSource = ContractDAL.GetByTenant(Session.TenantID ?? 0);
         }
     }
 }
