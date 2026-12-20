@@ -64,6 +64,9 @@ public sealed class PaymentService(
             invoice.BillingMonth, invoice.BillingYear, amountPaid, now, method,
             cleanNote, auth.Current.UserId), ct);
 
+        if (payments is IAtomicPaymentRepository)
+            return createdPayment;
+
         var newPaidTotal = alreadyPaid + amountPaid;
         var nextStatus = InvoiceService.ResolveStatus(invoice.TotalAmount, newPaidTotal, invoice.DueDate);
         await invoices.UpdateAsync(invoice with { Status = nextStatus, UpdatedAt = now }, ct);

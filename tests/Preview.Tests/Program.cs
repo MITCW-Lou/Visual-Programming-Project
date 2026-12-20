@@ -1,10 +1,10 @@
-﻿using Button = VisualProgrammingProject.Presentation.AppButton;
+using Button = VisualProgrammingProject.Presentation.AppButton;
 using TextBox = VisualProgrammingProject.Presentation.AppTextBox;
 using VisualProgrammingProject.Preview;
 using M3 = VisualProgrammingProject.Modules.Module3.Models;
-using M4 = VisualProgrammingProject.Modules.Module4.Models;
+using M4 = VisualProgrammingProject.Modules.Module4.DTO;
 using F3 = VisualProgrammingProject.Modules.Module3.Forms;
-using F4 = VisualProgrammingProject.Modules.Module4.Forms;
+using F4 = VisualProgrammingProject.Modules.Module4.GUI;
 
 internal static partial class Program
 {
@@ -63,7 +63,7 @@ internal static partial class Program
         Check(!app.Finance.Authorization.IsAdmin && !app.Community.Authorization.IsAdmin, "Shared tenant role in both modules");
         Check((await app.Finance.Invoices.ListAsync()).Single().Id == invoice.Id, "New tenant sees only own invoice");
         Check((await app.Finance.Debt.ListRemindersAsync()).Single().TenantId == user.TenantId, "New tenant receives own reminder");
-        var request = await app.Community.Maintenance.CreateAsync("P105", "Bóng đèn hỏng", "Cần thay bóng");
+        var request = await app.Community.Maintenance.CreateAsync(new M4.MaintenanceRequestDTO { Room = "P105", Title = "Bóng đèn hỏng", Description = "Cần thay bóng" });
         Check(request.TenantId == user.TenantId, "Maintenance uses shared tenant identity");
         Check((await app.Community.Access.SimulateAsync(true)).DoorOpened, "New tenant access grant works across modules");
         await Reject<UnauthorizedAccessException>(() => Run(() => s.SaveMachine(null, "Forbidden", false)), "Tenant cannot manage machines");

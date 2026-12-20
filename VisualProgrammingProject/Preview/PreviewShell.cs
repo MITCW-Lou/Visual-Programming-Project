@@ -1,7 +1,7 @@
-﻿using FontAwesome.Sharp;
+using FontAwesome.Sharp;
 using Guna.UI2.WinForms;
 using VisualProgrammingProject.Presentation;
-using VisualProgrammingProject.Modules.Module4.Forms;
+using VisualProgrammingProject.Modules.Module4.GUI;
 using F3 = VisualProgrammingProject.Modules.Module3.Forms;
 
 namespace VisualProgrammingProject.Preview;

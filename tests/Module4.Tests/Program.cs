@@ -1,10 +1,10 @@
-﻿using Button = VisualProgrammingProject.Presentation.AppButton;
+using Button = VisualProgrammingProject.Presentation.AppButton;
 using TextBox = VisualProgrammingProject.Presentation.AppTextBox;
 using VisualProgrammingProject.Modules.Module4;
-using VisualProgrammingProject.Modules.Module4.Forms;
+using VisualProgrammingProject.Modules.Module4.GUI;
 using VisualProgrammingProject.Modules.Module4.Helpers;
-using VisualProgrammingProject.Modules.Module4.Models;
-using VisualProgrammingProject.Modules.Module4.Repositories.Mock;
+using VisualProgrammingProject.Modules.Module4.DTO;
+using VisualProgrammingProject.Modules.Module4.DAO.Mock;
 
 internal static class Program
 {
@@ -36,20 +36,20 @@ internal static class Program
         var context = new MockCurrentUserContext();
         var module = await Module4Composition.CreateMockAsync(context);
         Check((await module.Notifications.SearchAsync()).Count == 2, "Seed notifications");
-        await module.Notifications.SaveAsync(null, "  TEST NOTICE  ", "  body  ", NotificationCategory.Security);
+        await module.Notifications.SaveAsync(new NotificationDTO { Id = 0, Title = "  TEST NOTICE  ", Content = "  body  ", Category = NotificationCategory.Security });
         var notice = (await module.Notifications.SearchAsync("test notice", NotificationCategory.Security)).Single();
-        Check(notice.Title == "TEST NOTICE" && notice.Content == "body", "Notification trims and case-insensitive search");
-        Check((await module.Notifications.SearchAsync("TEST NOTICE", NotificationCategory.Payment)).Count == 0, "Notification category filter");
-        await module.Notifications.SaveAsync(notice.Id, "Updated", "new body", NotificationCategory.General);
+        Check(notice.Title == "TEST NOTICE" && notice.Content == "body", "NotificationDTO trims and case-insensitive search");
+        Check((await module.Notifications.SearchAsync("TEST NOTICE", NotificationCategory.Payment)).Count == 0, "NotificationDTO category filter");
+        await module.Notifications.SaveAsync(new NotificationDTO { Id = notice.Id, Title = "Updated", Content = "new body", Category = NotificationCategory.General });
         var updated = await module.Notifications.GetAsync(notice.Id);
-        Check(updated.CreatedAt == notice.CreatedAt && updated.Content == "new body", "Notification edit preserves creation metadata");
-        await Reject<ArgumentException>(() => module.Notifications.SaveAsync(null, " ", "text", NotificationCategory.General), "Reject blank notification");
-        await Reject<ArgumentException>(() => module.Notifications.SaveAsync(null, new string('x', 201), "text", NotificationCategory.General), "Reject overlong title");
-        await Reject<ArgumentException>(() => module.Notifications.SaveAsync(null, "title", "text", (NotificationCategory)999), "Reject unknown notification category");
+        Check(updated.CreatedAt == notice.CreatedAt && updated.Content == "new body", "NotificationDTO edit preserves creation metadata");
+        await Reject<ArgumentException>(() => module.Notifications.SaveAsync(new NotificationDTO { Id = 0, Title = " ", Content = "text", Category = NotificationCategory.General }), "Reject blank notification");
+        await Reject<ArgumentException>(() => module.Notifications.SaveAsync(new NotificationDTO { Id = 0, Title = new string('x', 201), Content = "text", Category = NotificationCategory.General }), "Reject overlong title");
+        await Reject<ArgumentException>(() => module.Notifications.SaveAsync(new NotificationDTO { Id = 0, Title = "title", Content = "text", Category = (NotificationCategory)999 }), "Reject unknown notification category");
         context.SwitchTo(2);
         Check((await module.Notifications.SearchAsync()).Count == 3, "Tenant can read notifications");
-        await Reject<UnauthorizedAccessException>(() => module.Notifications.SaveAsync(null, "x", "y", NotificationCategory.General), "Tenant cannot create notification");
-        await Reject<UnauthorizedAccessException>(() => module.Notifications.SaveAsync(notice.Id, "x", "y", NotificationCategory.General), "Tenant cannot edit notification");
+        await Reject<UnauthorizedAccessException>(() => module.Notifications.SaveAsync(new NotificationDTO { Id = 0, Title = "x", Content = "y", Category = NotificationCategory.General }), "Tenant cannot create notification");
+        await Reject<UnauthorizedAccessException>(() => module.Notifications.SaveAsync(new NotificationDTO { Id = notice.Id, Title = "x", Content = "y", Category = NotificationCategory.General }), "Tenant cannot edit notification");
         await Reject<UnauthorizedAccessException>(() => module.Notifications.DeleteAsync(notice.Id), "Tenant cannot delete notification");
         Check((await module.Notifications.GetAsync(notice.Id)).Title == "Updated", "Denied writes leave notification intact");
         context.SwitchTo(1); await module.Notifications.DeleteAsync(notice.Id);
@@ -57,12 +57,12 @@ internal static class Program
         await Reject<KeyNotFoundException>(() => module.Notifications.DeleteAsync(notice.Id), "Deleting missing notification rejected");
 
         context.SwitchTo(2);
-        var own = await module.Maintenance.CreateAsync(" P101 ", " Broken tap ", " Leaking ");
+        var own = await module.Maintenance.CreateAsync(new MaintenanceRequestDTO { Room = " P101 ", Title = " Broken tap ", Description = " Leaking " });
         Check(own.TenantId == 101 && own.Status == MaintenanceStatus.Pending && own.Room == "P101", "Maintenance binds current tenant and initial state");
         Check((await module.Maintenance.SearchAsync()).All(x => x.TenantId == 101), "Tenant list scoped to self");
         await Reject<UnauthorizedAccessException>(() => module.Maintenance.GetAsync(2), "Tenant cannot fetch another tenant request by ID");
         await Reject<UnauthorizedAccessException>(() => module.Maintenance.ProcessAsync(own.Id, MaintenanceStatus.Completed, "done"), "Tenant cannot process maintenance");
-        await Reject<ArgumentException>(() => module.Maintenance.CreateAsync("", "title", "body"), "Reject empty room");
+        await Reject<ArgumentException>(() => module.Maintenance.CreateAsync(new MaintenanceRequestDTO { Room = "", Title = "title", Description = "body" }), "Reject empty room");
         context.SwitchTo(3);
         Check((await module.Maintenance.SearchAsync()).Count == 1, "Second tenant isolated");
         await Reject<UnauthorizedAccessException>(() => module.Maintenance.GetAsync(own.Id), "Second tenant cannot access first tenant request");
@@ -78,13 +78,13 @@ internal static class Program
         Check((await module.Maintenance.GetAsync(2)).Status == MaintenanceStatus.Rejected, "Admin can reject with reason");
 
         context.SwitchTo(2);
-        var lost = await module.LostFound.CreateAsync("Wallet", "Brown leather", "Courtyard", "P101", LostFoundType.Lost);
-        var found = await module.LostFound.CreateAsync("Umbrella", "Blue", "Lobby", "P101", LostFoundType.Found);
+        var lost = await module.LostFound.CreateAsync(new LostFoundItemDTO { Title = "Wallet", Description = "Brown leather", Location = "Courtyard", Contact = "P101", Type = LostFoundType.Lost });
+        var found = await module.LostFound.CreateAsync(new LostFoundItemDTO { Title = "Umbrella", Description = "Blue", Location = "Lobby", Contact = "P101", Type = LostFoundType.Found });
         Check(lost.PostedByUserId == 2 && lost.TenantId == 101 && lost.Status == LostFoundStatus.Open, "Lost post ownership from current user");
         Check((await module.LostFound.SearchAsync("COURTYARD", LostFoundType.Lost)).Single().Id == lost.Id, "Lost and found search location");
         Check((await module.LostFound.SearchAsync("Blue", LostFoundType.Found)).Single().Id == found.Id, "Found type and description filter");
         Check((await module.LostFound.SearchAsync("Wallet", LostFoundType.Found)).Count == 0, "Lost type excluded from found filter");
-        await Reject<ArgumentException>(() => module.LostFound.CreateAsync("x", "y", "z", "", LostFoundType.Lost), "Contact required");
+        await Reject<ArgumentException>(() => module.LostFound.CreateAsync(new LostFoundItemDTO { Title = "x", Description = "y", Location = "z", Contact = "", Type = LostFoundType.Lost }), "Contact required");
         await Reject<UnauthorizedAccessException>(() => module.LostFound.UpdateStatusAsync(lost.Id, LostFoundStatus.Resolved), "Tenant cannot manage post status");
         context.SwitchTo(1);
         await module.LostFound.UpdateStatusAsync(lost.Id, LostFoundStatus.Resolved);
@@ -122,10 +122,33 @@ internal static class Program
         var now = DateTimeOffset.UtcNow;
         var entity = await repo.AddAsync(new(1234, "one", "body", NotificationCategory.General, 1, now, now));
         Check(entity.Id == 1, "Repository generates identity");
-        var detached = entity with { Title = "local mutation" };
+        var detached = entity;
+        detached.Title = "local mutation";
         Check((await repo.GetAsync(entity.Id))!.Title == "one", "Records detached from storage");
-        await Reject<KeyNotFoundException>(() => repo.UpdateAsync(detached with { Id = 999 }), "Missing update rejected");
+        detached.Id = 999;
+        await Reject<KeyNotFoundException>(() => repo.UpdateAsync(detached), "Missing update rejected");
         await Reject<OperationCanceledException>(() => repo.ListAsync(new CancellationToken(true)), "Repository honors cancellation");
+        var fetched = (await repo.GetAsync(1))!;
+        fetched.Content = "changed without saving";
+        Check((await repo.GetAsync(1))!.Content == "body", "Get returns a detached DTO");
+        var listed = (await repo.ListAsync())[0];
+        listed.Title = "changed list item";
+        Check((await repo.GetAsync(1))!.Title == "one", "List returns detached DTOs");
+        context.SwitchTo(2);
+        var identity = context.Current;
+        identity.Role = UserRole.Admin;
+        Check(!module.Authorization.IsAdmin, "Changing identity DTO cannot elevate current role");
+        var account = MockCurrentUserContext.Accounts.Single(x => x.UserId == 2);
+        account.Role = UserRole.Admin;
+        context.SwitchTo(2);
+        Check(!module.Authorization.IsAdmin, "Changing account list DTO cannot elevate switched role");
+        var permissionRepo = new MockAccessPermissionRepository();
+        var permissionDto = new AccessPermissionDTO(101, false, 1, now);
+        await permissionRepo.SetAsync(permissionDto);
+        permissionDto.IsGranted = true;
+        var permissionCopy = (await permissionRepo.GetAsync(101))!;
+        permissionCopy.IsGranted = true;
+        Check(!(await permissionRepo.GetAsync(101))!.IsGranted, "Permission DAO isolates input and output DTOs");
         var reset = await Module4Composition.CreateMockAsync(new MockCurrentUserContext());
         Check((await reset.Notifications.SearchAsync()).Count == 2 && (await reset.Access.GetHistoryAsync()).Count == 0, "New session resets mock storage");
     }
@@ -217,11 +240,11 @@ internal static class Program
                 dialog.DrawToBitmap(bitmap, new Rectangle(Point.Empty, dialog.Size)); bitmap.Save(Path.Combine(output, "notification-editor.png"));
                 Button(dialog, "Lưu").PerformClick();
             });
-            Check(module.Notifications.SearchAsync("UI notice").GetAwaiter().GetResult().Count == 1, "Notification editor saves through service");
+            Check(module.Notifications.SearchAsync("UI notice").GetAwaiter().GetResult().Count == 1, "NotificationDTO editor saves through service");
             Field(form, "Tìm thông báo").Text = "UI notice"; Button(form, "Tìm / Làm mới").PerformClick();
             Check(Descendants(form).OfType<DataGridView>().Single().Rows.Count == 1, "Search button refreshes notification grid");
             Modal(form, "Sửa", dialog => { Field(dialog, "Tiêu đề").Text = "UI notice edited"; Button(dialog, "Lưu").PerformClick(); });
-            Check(module.Notifications.SearchAsync("UI notice edited").GetAwaiter().GetResult().Count == 1, "Notification edit button saves selection");
+            Check(module.Notifications.SearchAsync("UI notice edited").GetAwaiter().GetResult().Count == 1, "NotificationDTO edit button saves selection");
             Modal(form, "Xem chi tiết", dialog => Check(Descendants(dialog).OfType<TextBox>().Single().Text.Contains("UI notice edited"), "Detail displays selected notification"));
             form.Close();
         }

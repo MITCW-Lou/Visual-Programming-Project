@@ -1,7 +1,7 @@
 using VisualProgrammingProject.Helpers;
 using VisualProgrammingProject.Models;
 using M3 = VisualProgrammingProject.Modules.Module3.Models;
-using M4 = VisualProgrammingProject.Modules.Module4.Models;
+using M4 = VisualProgrammingProject.Modules.Module4.DTO;
 
 namespace VisualProgrammingProject.Preview;
 
@@ -26,7 +26,7 @@ public sealed class PreviewStore :
     public List<PreviewWash> Washes { get; } = [];
     public List<PreviewQueue> Queue { get; } = [];
     public List<PreviewMessage> Messages { get; } = [];
-    public List<M4.UserIdentity> AccessTenants { get; } = [];
+    public List<M4.UserIdentityDTO> AccessTenants { get; } = [];
     public PreviewAccount? Current { get; private set; }
     public bool IsAdmin => Current?.Role == "Admin";
     private int nextUser = 5, nextTenant = 104, nextRoom = 5, nextContract = 1004, nextMachine = 4, nextWash = 1, nextQueue = 1;
@@ -35,7 +35,7 @@ public sealed class PreviewStore :
     {
         get { var u = RequireUser(); return new(u.UserId, u.TenantId, u.Name, IsAdmin ? M3.UserRole.Admin : M3.UserRole.Tenant); }
     }
-    M4.UserIdentity VisualProgrammingProject.Modules.Module4.Helpers.ICurrentUserContext.Current
+    M4.UserIdentityDTO VisualProgrammingProject.Modules.Module4.Helpers.ICurrentUserContext.Current
     {
         get { var u = RequireUser(); return new(u.UserId, u.TenantId, u.Name, IsAdmin ? M4.UserRole.Admin : M4.UserRole.Tenant); }
     }

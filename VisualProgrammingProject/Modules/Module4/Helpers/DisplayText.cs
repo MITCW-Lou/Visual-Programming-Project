@@ -1,4 +1,4 @@
-using VisualProgrammingProject.Modules.Module4.Models;
+using VisualProgrammingProject.Modules.Module4.DTO;
 
 namespace VisualProgrammingProject.Modules.Module4.Helpers;
 

@@ -1,14 +1,22 @@
-﻿using VisualProgrammingProject.Presentation;
+using System.Data;
+using VisualProgrammingProject.Presentation;
 using Button = VisualProgrammingProject.Presentation.AppButton;
 using TextBox = VisualProgrammingProject.Presentation.AppTextBox;
 using ComboBox = VisualProgrammingProject.Presentation.AppComboBox;
 using DataGridView = Guna.UI2.WinForms.Guna2DataGridView;
 using VisualProgrammingProject.Modules.Module4.Helpers;
 
-namespace VisualProgrammingProject.Modules.Module4.Forms;
+namespace VisualProgrammingProject.Modules.Module4.GUI;
 
-internal sealed record Choice(object? Value, string Text)
+internal sealed class Choice
 {
+    public object? Value { get; }
+    public string Text { get; }
+    public Choice(object? value, string text)
+    {
+        Value = value;
+        Text = text;
+    }
     public override string ToString() => Text;
 }
 
@@ -27,25 +35,31 @@ internal static class Ui
     {
         foreach (Choice item in box.Items) if (Equals(item.Value, value)) { box.SelectedItem = item; break; }
     }
+    public static Button CreateButton(string text)
+    {
+        return new Button { Text = text, AutoSize = true, Height = 34, Padding = new Padding(6, 2, 6, 2) };
+    }
     public static Button Button(string text, Func<Task> action)
     {
-        var button = new Button { Text = text, AutoSize = true, Height = 34, Padding = new Padding(6, 2, 6, 2) };
-        button.Click += async (_, _) =>
-        {
-            button.Enabled = false;
-            try { await Run(button, action); }
-            finally { if (!button.IsDisposed) button.Enabled = true; }
-        };
+        var button = CreateButton(text);
+        button.Click += async (_, _) => await Run(button, action);
         return button;
     }
+
     public static async Task Run(Control owner, Func<Task> action)
     {
+        var button = owner as Button;
+        if (button != null) button.Enabled = false;
         try { await action(); }
         catch (Exception ex)
         {
             System.Diagnostics.Trace.WriteLine(ex);
             MessageBox.Show(owner, ex is ArgumentException or UnauthorizedAccessException or KeyNotFoundException
                 ? ex.Message : "Không thể hoàn tất thao tác. Vui lòng thử lại.", "Module 4", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+        finally
+        {
+            if (button != null && !button.IsDisposed) button.Enabled = true;
         }
     }
     public static void Detail(IWin32Window owner, string title, string body)
@@ -82,15 +96,20 @@ public abstract class ModuleListForm : ThemedForm
         Controls.Add(layout);
     }
     protected void Column(string property, string title, float weight = 100)
-        => Grid.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = property, HeaderText = title, FillWeight = weight });
+        => Grid.Columns.Add(new DataGridViewTextBoxColumn { Name = property, DataPropertyName = property, HeaderText = title, FillWeight = weight });
     protected void Bind<T>(IEnumerable<T> items)
     {
         var rows = items.ToList(); Grid.DataSource = rows; count.Text = $"{rows.Count} bản ghi • Dữ liệu mô phỏng trong bộ nhớ";
     }
+    protected void Bind(DataTable table)
+    {
+        Grid.DataSource = table;
+        count.Text = $"{table.Rows.Count} bản ghi • Dữ liệu mô phỏng trong bộ nhớ";
+    }
     protected int SelectedId()
     {
-        if (Grid.CurrentRow?.DataBoundItem is not { } item) throw new ArgumentException("Vui lòng chọn một bản ghi.");
-        return (int)item.GetType().GetProperty("Id")!.GetValue(item)!;
+        if (Grid.CurrentRow == null) throw new ArgumentException("Vui lòng chọn một bản ghi.");
+        return Convert.ToInt32(Grid.CurrentRow.Cells["Id"].Value);
     }
 }
 
@@ -99,6 +118,9 @@ internal sealed class EditorDialog : ThemedForm
     private readonly TableLayoutPanel fields = new() { Dock = DockStyle.Top, AutoSize = true, ColumnCount = 1, Padding = new Padding(24, 12, 24, 12) };
     private readonly Dictionary<string, Control> inputs = [];
     private readonly Label error = new() { AutoSize = true, ForeColor = Color.Firebrick, MaximumSize = new Size(550, 0), Padding = new Padding(12) };
+    private Func<Task>? saveAction;
+    private readonly Button cancel = new Button { Text = "Hủy", DialogResult = DialogResult.Cancel, AutoSize = true };
+    private readonly Button submit = new Button { Text = "Lưu", AutoSize = true };
     public EditorDialog(string title)
     {
         Text = title; Size = new Size(650, 620); MinimumSize = new Size(550, 450); StartPosition = FormStartPosition.CenterParent;
@@ -147,21 +169,38 @@ internal sealed class EditorDialog : ThemedForm
     public void OnSave(Func<Task> save)
     {
         var actions = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 70, Padding = new Padding(20, 12, 20, 12), FlowDirection = FlowDirection.RightToLeft };
-        var cancel = new Button { Text = "Hủy", DialogResult = DialogResult.Cancel, AutoSize = true };
-        var submit = new Button { Text = "Lưu", AutoSize = true };
-        submit.Click += async (_, _) =>
-        {
-            submit.Enabled = false; cancel.Enabled = false; error.Text = "";
-            try { await save(); DialogResult = DialogResult.OK; Close(); }
-            catch (Exception ex)
-            {
-                System.Diagnostics.Trace.WriteLine(ex);
-                error.Text = ex is ArgumentException or UnauthorizedAccessException or KeyNotFoundException ? ex.Message : "Lưu thất bại. Vui lòng thử lại.";
-            }
-            finally { if (!IsDisposed) { submit.Enabled = true; cancel.Enabled = true; } }
-        };
+        saveAction = save;
+        submit.Click -= btnLuu_Click;
+        submit.Click += btnLuu_Click;
         actions.Controls.Add(cancel); actions.Controls.Add(submit); Controls.Add(actions);
         int row = fields.RowCount++; fields.Controls.Add(error, 0, row); fields.SetColumnSpan(error, 1);
         CancelButton = cancel;
+    }
+    private async void btnLuu_Click(object? sender, EventArgs e)
+    {
+        if (saveAction == null) return;
+        submit.Enabled = false;
+        cancel.Enabled = false;
+        error.Text = "";
+        try
+        {
+            await saveAction();
+            DialogResult = DialogResult.OK;
+            Close();
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Trace.WriteLine(ex);
+            error.Text = ex is ArgumentException or UnauthorizedAccessException or KeyNotFoundException
+                ? ex.Message : "Lưu thất bại. Vui lòng thử lại.";
+        }
+        finally
+        {
+            if (!IsDisposed)
+            {
+                submit.Enabled = true;
+                cancel.Enabled = true;
+            }
+        }
     }
 }

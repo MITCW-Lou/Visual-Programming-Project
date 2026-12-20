@@ -1,36 +1,22 @@
-using VisualProgrammingProject.Modules.Module4.Models;
+using VisualProgrammingProject.Modules.Module4.DTO;
 
 namespace VisualProgrammingProject.Modules.Module4.Helpers;
 
 // Module 1 can implement this interface using its authenticated session.
-public interface ICurrentUserContext { UserIdentity Current { get; } }
+public interface ICurrentUserContext { UserIdentityDTO Current { get; } }
 
 public sealed class MockCurrentUserContext : ICurrentUserContext
 {
-    public static IReadOnlyList<UserIdentity> Accounts { get; } = Array.AsReadOnly(new[]
+    private static readonly IReadOnlyList<UserIdentityDTO> accounts = Array.AsReadOnly(new[]
     {
-        new UserIdentity(1, null, "Quản trị viên (Admin)", UserRole.Admin),
-        new UserIdentity(2, 101, "Nguyễn An — P101 (Tenant)", UserRole.Tenant),
-        new UserIdentity(3, 102, "Trần Bình — P102 (Tenant)", UserRole.Tenant)
+        new UserIdentityDTO(1, null, "Quản trị viên (Admin)", UserRole.Admin),
+        new UserIdentityDTO(2, 101, "Nguyễn An — P101 (Tenant)", UserRole.Tenant),
+        new UserIdentityDTO(3, 102, "Trần Bình — P102 (Tenant)", UserRole.Tenant)
     });
-    public UserIdentity Current { get; private set; } = Accounts[0];
-    public void SwitchTo(int userId) => Current = Accounts.Single(x => x.UserId == userId);
-}
-
-public sealed class AuthorizationService(ICurrentUserContext context)
-{
-    public UserIdentity Current => context.Current;
-    public bool IsAdmin => Current.Role == UserRole.Admin;
-    public void RequireAdmin()
-    {
-        if (!IsAdmin) throw new UnauthorizedAccessException("Chức năng này chỉ dành cho Admin.");
-    }
-    public int RequireTenant()
-    {
-        if (Current.Role != UserRole.Tenant || Current.TenantId is not > 0)
-            throw new UnauthorizedAccessException("Hãy chọn tài khoản Tenant để thực hiện chức năng này.");
-        return Current.TenantId.Value;
-    }
+    public static IReadOnlyList<UserIdentityDTO> Accounts => accounts.Select(x => x.Copy()).ToArray();
+    private UserIdentityDTO current = accounts[0].Copy();
+    public UserIdentityDTO Current => current.Copy();
+    public void SwitchTo(int userId) => current = accounts.Single(x => x.UserId == userId).Copy();
 }
 
 internal static class InputRules

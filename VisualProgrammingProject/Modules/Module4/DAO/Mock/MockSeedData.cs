@@ -1,7 +1,7 @@
-using VisualProgrammingProject.Modules.Module4.Models;
-using VisualProgrammingProject.Modules.Module4.Repositories.Interfaces;
+using VisualProgrammingProject.Modules.Module4.DTO;
+using VisualProgrammingProject.Modules.Module4.DAO.Interfaces;
 
-namespace VisualProgrammingProject.Modules.Module4.Repositories.Mock;
+namespace VisualProgrammingProject.Modules.Module4.DAO.Mock;
 
 public static class MockSeedData
 {

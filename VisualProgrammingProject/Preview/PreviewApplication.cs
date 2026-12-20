@@ -1,7 +1,7 @@
 using VisualProgrammingProject.Modules.Module3;
 using VisualProgrammingProject.Modules.Module4;
 using M3Mock = VisualProgrammingProject.Modules.Module3.Repositories.Mock;
-using M4Mock = VisualProgrammingProject.Modules.Module4.Repositories.Mock;
+using M4Mock = VisualProgrammingProject.Modules.Module4.DAO.Mock;
 
 namespace VisualProgrammingProject.Preview;
 

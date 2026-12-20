@@ -1,6 +1,6 @@
-﻿using FontAwesome.Sharp;
+using FontAwesome.Sharp;
 using VisualProgrammingProject.Presentation;
-using VisualProgrammingProject.Modules.Module4.Forms;
+using VisualProgrammingProject.Modules.Module4.GUI;
 namespace VisualProgrammingProject.Preview;
 public sealed class RoomsView : UserControl
 {

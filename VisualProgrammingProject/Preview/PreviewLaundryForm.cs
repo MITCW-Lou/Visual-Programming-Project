@@ -1,9 +1,9 @@
-﻿using VisualProgrammingProject.Presentation;
+using VisualProgrammingProject.Presentation;
 using Button = VisualProgrammingProject.Presentation.AppButton;
 using TextBox = VisualProgrammingProject.Presentation.AppTextBox;
 using ComboBox = VisualProgrammingProject.Presentation.AppComboBox;
 using DataGridView = Guna.UI2.WinForms.Guna2DataGridView;
-using VisualProgrammingProject.Modules.Module4.Forms;
+using VisualProgrammingProject.Modules.Module4.GUI;
 
 namespace VisualProgrammingProject.Preview;
 

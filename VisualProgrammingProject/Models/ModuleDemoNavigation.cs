@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
@@ -9,7 +9,7 @@ using VisualProgrammingProject.Modules.Module3.Models;
 using M3Helpers = VisualProgrammingProject.Modules.Module3.Helpers;
 
 using M4 = VisualProgrammingProject.Modules.Module4;
-using M4Forms = VisualProgrammingProject.Modules.Module4.Forms;
+using M4Forms = VisualProgrammingProject.Modules.Module4.GUI;
 using M4Helpers = VisualProgrammingProject.Modules.Module4.Helpers;
 
 namespace VisualProgrammingProject.Modules;
