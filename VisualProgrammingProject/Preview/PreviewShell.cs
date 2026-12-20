@@ -1,7 +1,7 @@
-﻿using FontAwesome.Sharp;
+using FontAwesome.Sharp;
 using Guna.UI2.WinForms;
 using VisualProgrammingProject.Presentation;
-using VisualProgrammingProject.Modules.Module4.Forms;
+using VisualProgrammingProject.Modules.Module4.GUI;
 using F3 = VisualProgrammingProject.Modules.Module3.Forms;
 
 namespace VisualProgrammingProject.Preview;
@@ -17,7 +17,12 @@ public sealed partial class PreviewShell : Form
         app = application;
         switchAccount.Click += (_, _) => Login();
         logout.Click += (_, _) => { ClearPage(); app.Store.Logout(); RenderMenu(); };
-        clock.Tick += (_, _) => app.Store.Tick();
+        if (app.Store.UsesSql) foot.Text = "SMARTSTAY\r\nSQL Server";
+        clock.Tick += (_, _) =>
+        {
+            try { app.Store.Tick(); }
+            catch (Exception ex) { clock.Stop(); MessageBox.Show(this, ex.Message, "Máy giặt"); }
+        };
         Shown += (_, _) => clock.Start();
         FormClosed += (_, _) => { clock.Dispose(); app.Store.Logout(); };
         RenderMenu();
@@ -40,7 +45,7 @@ public sealed partial class PreviewShell : Form
         {
             pageTitle.Text = "Bắt đầu sử dụng";
             var welcome = AppTheme.Card(); welcome.Dock = DockStyle.Fill;
-            var text = AppTheme.Label("Không gian sống, quản lý dễ dàng.\r\n\r\nĐăng nhập để quản lý nhà trọ và sử dụng dịch vụ.\r\n\r\nBản xem thử dùng dữ liệu mẫu; dữ liệu được đặt lại khi đóng ứng dụng.", 18);
+            var text = AppTheme.Label(app.Store.UsesSql ? "Không gian sống, quản lý dễ dàng.\r\n\r\nĐăng nhập để quản lý nhà trọ và sử dụng dịch vụ." : "Không gian sống, quản lý dễ dàng.\r\n\r\nĐăng nhập để quản lý nhà trọ và sử dụng dịch vụ.\r\n\r\nBản xem thử dùng dữ liệu mẫu; dữ liệu được đặt lại khi đóng ứng dụng.", 18);
             text.Dock = DockStyle.Fill; welcome.Controls.Add(text); content.Controls.Add(welcome); return;
         }
         AddRoute("dashboard", "Tổng quan", IconChar.ChartPie, () => new DashboardView(app, Navigate));
@@ -71,9 +76,11 @@ public sealed partial class PreviewShell : Form
     }
     public void Navigate(string key)
     {
-        if (!routes.TryGetValue(key, out var route)) return;
+        if (app == null || !routes.TryGetValue(key, out var route)) return;
         try
         {
+            app.Store.Reload();
+            if (app.Store.Current == null) { RenderMenu(); return; }
             var next = route.Factory(); ClearPage(); next.Dock = DockStyle.Fill; content.Controls.Add(next);
             pageTitle.Text = route.Title;
             foreach (Guna2Button b in navigation.Controls) { b.FillColor = b.Name == key ? AppTheme.Primary : AppTheme.Navy; b.ForeColor = b.Name == key ? Color.White : Color.FromArgb(203,213,225); }

@@ -1,8 +1,8 @@
-﻿using System.ComponentModel;
+using System.ComponentModel;
 using System.Drawing.Drawing2D;
 using FontAwesome.Sharp;
 using VisualProgrammingProject.Presentation;
-using M4 = VisualProgrammingProject.Modules.Module4.Models;
+using M4 = VisualProgrammingProject.Modules.Module4.DTO;
 namespace VisualProgrammingProject.Preview;
 
 public sealed class DashboardView : UserControl

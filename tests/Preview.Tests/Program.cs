@@ -1,10 +1,10 @@
-﻿using Button = VisualProgrammingProject.Presentation.AppButton;
+using Button = VisualProgrammingProject.Presentation.AppButton;
 using TextBox = VisualProgrammingProject.Presentation.AppTextBox;
 using VisualProgrammingProject.Preview;
 using M3 = VisualProgrammingProject.Modules.Module3.Models;
-using M4 = VisualProgrammingProject.Modules.Module4.Models;
+using M4 = VisualProgrammingProject.Modules.Module4.DTO;
 using F3 = VisualProgrammingProject.Modules.Module3.Forms;
-using F4 = VisualProgrammingProject.Modules.Module4.Forms;
+using F4 = VisualProgrammingProject.Modules.Module4.GUI;
 
 internal static partial class Program
 {
@@ -15,6 +15,19 @@ internal static partial class Program
         try
         {
             if (args.Contains("--ui") || args.Contains("--modern")) ApplicationConfiguration.Initialize();
+            if (args.Contains("--sql"))
+            {
+                ApplicationConfiguration.Initialize();
+                SqlIntegration().GetAwaiter().GetResult();
+                using var shell = new PreviewShell(PreviewApplication.CreateSql());
+                shell.StartPosition = FormStartPosition.Manual;
+                shell.Location = new Point(-20000, -20000);
+                shell.Show();
+                Application.DoEvents();
+                Check(Descendants(shell).Any(c => c.Text.Contains("SQL Server")), "Guna shell in SQL mode");
+                shell.Close();
+                return 0;
+            }
             RunAsync().GetAwaiter().GetResult();
             if (args.Contains("--ui")) InspectUi();
             if (args.Contains("--modern")) InspectModernUi();
@@ -63,7 +76,7 @@ internal static partial class Program
         Check(!app.Finance.Authorization.IsAdmin && !app.Community.Authorization.IsAdmin, "Shared tenant role in both modules");
         Check((await app.Finance.Invoices.ListAsync()).Single().Id == invoice.Id, "New tenant sees only own invoice");
         Check((await app.Finance.Debt.ListRemindersAsync()).Single().TenantId == user.TenantId, "New tenant receives own reminder");
-        var request = await app.Community.Maintenance.CreateAsync("P105", "Bóng đèn hỏng", "Cần thay bóng");
+        var request = await app.Community.Maintenance.CreateAsync(new M4.MaintenanceRequestDTO { Room = "P105", Title = "Bóng đèn hỏng", Description = "Cần thay bóng" });
         Check(request.TenantId == user.TenantId, "Maintenance uses shared tenant identity");
         Check((await app.Community.Access.SimulateAsync(true)).DoorOpened, "New tenant access grant works across modules");
         await Reject<UnauthorizedAccessException>(() => Run(() => s.SaveMachine(null, "Forbidden", false)), "Tenant cannot manage machines");
@@ -96,7 +109,7 @@ internal static partial class Program
         s.Login("admin", "Admin@123"); s.EndContract(contract.Id);
         Check(!(await app.Finance.Invoices.ListContractsAsync()).Any(x => x.TenantId == user.TenantId), "Ended contract removed from billing directory");
         s.Login("newtenant", "Demo@123"); await Reject<ArgumentException>(() => Run(() => s.Reserve(1)), "Tenant without active contract cannot book");
-        await Reject<InvalidOperationException>(() => Run(() => VisualProgrammingProject.DAL.Database.GetConnection()), "Original SQL connection explicitly blocked in preview");
+        Check(!s.UsesSql, "Explicit mock preview remains isolated from the SQL store");
         s.Logout(); Check(s.Current == null && VisualProgrammingProject.Models.Session.UserID == 0, "Logout clears common session");
     }
     private static IEnumerable<Control> Descendants(Control control)

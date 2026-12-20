@@ -6,11 +6,14 @@ public sealed class SignedInUserContext(UserIdentity identity) : ICurrentUserCon
 {
     public UserIdentity Current => identity;
 }
-
-// Module 1 có thể implement interface này từ phiên đăng nhập thật.
 public interface ICurrentUserContext
 {
     UserIdentity Current { get; }
+}
+
+internal sealed class SignedInUserContext(UserIdentity identity) : ICurrentUserContext
+{
+    public UserIdentity Current { get; } = identity;
 }
 
 public sealed class MockCurrentUserContext : ICurrentUserContext

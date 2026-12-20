@@ -1,3 +1,4 @@
+using VisualProgrammingProject.Modules.Module3.Repositories;
 using VisualProgrammingProject.Modules.Module3.Helpers;
 using VisualProgrammingProject.Modules.Module3.Repositories.Interfaces;
 using VisualProgrammingProject.Modules.Module3.Repositories.Mock;
@@ -5,7 +6,6 @@ using VisualProgrammingProject.Modules.Module3.Services;
 
 namespace VisualProgrammingProject.Modules.Module3;
 
-// Composition root cho Module 3: thay thế implementation (Mock -> SQL Server) tại đây.
 public sealed class Module3Composition
 {
     public AuthorizationService Authorization { get; }

@@ -6,7 +6,7 @@ using VisualProgrammingProject.Modules.Module3.Repositories.Interfaces;
 namespace VisualProgrammingProject.Modules.Module3.Repositories;
 
 internal sealed class SqlFinanceRepository : ITenantBillingDirectory, IInvoiceRepository,
-    IPaymentRepository, IPaymentReminderRepository
+    IAtomicPaymentRepository, IPaymentReminderRepository
 {
     private const string ContractSelect = """
         SELECT t.TenantID,t.UserID,c.ContractID,t.FullName,r.RoomName,c.RentPrice
@@ -56,7 +56,7 @@ internal sealed class SqlFinanceRepository : ITenantBillingDirectory, IInvoiceRe
                 OR CHARINDEX(@Search,CONCAT(N'HD',FORMAT(i.InvoiceID,'D4')))>0)
             ORDER BY i.BillingYear DESC,i.BillingMonth DESC,i.InvoiceID DESC
             """, ReadInvoice, ct, ("Tenant", tenantId), ("Month", month), ("Year", year),
-            ("Status", status?.ToString()), ("Search", search?.Trim()));
+            ("Status", status?.ToString()), ("Search", string.IsNullOrWhiteSpace(search) ? null : search.Trim()));
 
     public async Task<Invoice?> GetByIdAsync(int id, CancellationToken ct = default) =>
         (await ReadAsync(InvoiceSelect + " WHERE i.InvoiceID=@Id", ReadInvoice, ct, ("Id", id))).FirstOrDefault();
@@ -156,7 +156,7 @@ internal sealed class SqlFinanceRepository : ITenantBillingDirectory, IInvoiceRe
             """, r => new Payment(r.GetInt32(0),r.GetInt32(1),r.GetInt32(2),r.GetString(3),r.GetString(4),
                 r.GetByte(5),r.GetInt16(6),r.GetDecimal(7),r.GetDateTimeOffset(8),
                 r.GetString(9) == "Cash" ? PaymentMethod.Cash : PaymentMethod.BankTransfer,r.GetString(10),r.GetInt32(11)),
-            ct, ("Tenant", tenantId), ("Invoice", invoiceId), ("Method", method?.ToString()), ("Search", search?.Trim()));
+            ct, ("Tenant", tenantId), ("Invoice", invoiceId), ("Method", method?.ToString()), ("Search", string.IsNullOrWhiteSpace(search) ? null : search.Trim()));
 
     public async Task<decimal> GetTotalPaidForInvoiceAsync(int invoiceId, CancellationToken ct = default) =>
         (decimal)(await ScalarAsync("SELECT COALESCE(SUM(AmountPaid),0) FROM dbo.Payments WHERE InvoiceID=@Id",

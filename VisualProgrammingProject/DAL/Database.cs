@@ -7,11 +7,9 @@ namespace VisualProgrammingProject.DAL
 {
     public static class Database
     {
-        private static readonly string ConnectionString =
-            Environment.GetEnvironmentVariable("SMARTSTAY_CONNECTION")
-            ?? @"Data Source=localhost\SQL2025DEV;Initial Catalog=SmartBoardingHouseDB;Integrated Security=True;Trust Server Certificate=True";
-
-        public static SqlConnection GetConnection() => new SqlConnection(ConnectionString);
+        private static readonly string connectionString =
+     Environment.GetEnvironmentVariable("SMARTSTAY_SQL_CONNECTION")
+     ?? @"Data Source=localhost\SQL2025DEV;Initial Catalog=SmartBoardingHouseDB;Integrated Security=True;TrustServerCertificate=True;";
 
         public static DataTable GetData(string sql, params SqlParameter[] parameters)
         {

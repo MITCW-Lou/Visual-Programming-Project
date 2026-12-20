@@ -1,9 +1,9 @@
-﻿using VisualProgrammingProject.Presentation;
+using VisualProgrammingProject.Presentation;
 using Button = VisualProgrammingProject.Presentation.AppButton;
 using TextBox = VisualProgrammingProject.Presentation.AppTextBox;
 using ComboBox = VisualProgrammingProject.Presentation.AppComboBox;
 using DataGridView = Guna.UI2.WinForms.Guna2DataGridView;
-using VisualProgrammingProject.Modules.Module4.Forms;
+using VisualProgrammingProject.Modules.Module4.GUI;
 
 namespace VisualProgrammingProject.Preview;
 
@@ -13,7 +13,7 @@ public sealed class PreviewLaundryForm : ModuleListForm
     private readonly ComboBox view = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 180 };
     private readonly ComboBox mode = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 130 };
     private readonly System.Windows.Forms.Timer timer = new() { Interval = 1000 };
-    public PreviewLaundryForm(PreviewStore store) : base("Máy giặt • Đặt máy • Hàng chờ • Lịch sử — demo offline")
+    public PreviewLaundryForm(PreviewStore store) : base("Máy giặt • Đặt máy • Hàng chờ • Lịch sử")
     {
         this.store = store; store.RequireUser();
         view.Items.AddRange(["Danh sách máy", "Lượt đặt / Lịch sử", "Hàng chờ"]); view.SelectedIndex = 0;
@@ -40,8 +40,8 @@ public sealed class PreviewLaundryForm : ModuleListForm
         ((TableLayoutPanel)Toolbar.Parent!).RowStyles[1].Height = 160;
         view.SelectedIndexChanged += async (_, _) => await Ui.Run(this, RefreshAsync);
         Shown += async (_, _) => { await Ui.Run(this, RefreshAsync); timer.Start(); };
-        timer.Tick += (_, _) => store.Tick();
-        FormClosed += (_, _) => { timer.Stop(); timer.Dispose(); };
+        timer.Tick += async (_, _) => await Ui.Run(this, () => { store.Tick(); return Task.CompletedTask; });
+        Disposed += (_, _) => timer.Dispose();
     }
     private void RequireView(int index)
     {
@@ -49,7 +49,7 @@ public sealed class PreviewLaundryForm : ModuleListForm
     }
     private Task RefreshAsync()
     {
-        store.Tick(); Grid.Columns.Clear();
+        store.Reload(); store.RequireUser(); store.Tick(); Grid.Columns.Clear();
         if (view.SelectedIndex == 0)
         {
             Column("Id", "Mã", 35); Column("Name", "Tên máy"); Column("Status", "Trạng thái"); Column("Until", "Hạn giữ / Kết thúc dự kiến");
@@ -103,6 +103,6 @@ public sealed class PreviewLaundryForm : ModuleListForm
     {
         var messages = store.Messages.Where(x => store.IsAdmin || x.TenantId == store.RequireTenant()).OrderByDescending(x => x.Created)
             .Select(x => $"{x.Created:HH:mm:ss dd/MM/yyyy} • {store.TenantName(x.TenantId)}\r\n{x.Text}");
-        Ui.Detail(this, "Thông báo giặt — demo", string.Join("\r\n\r\n", messages.DefaultIfEmpty("Chưa có thông báo giặt."))); return Task.CompletedTask;
+        Ui.Detail(this, "Thông báo giặt", string.Join("\r\n\r\n", messages.DefaultIfEmpty("Chưa có thông báo giặt."))); return Task.CompletedTask;
     }
 }

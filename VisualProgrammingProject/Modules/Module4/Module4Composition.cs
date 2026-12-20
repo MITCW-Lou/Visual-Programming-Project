@@ -1,22 +1,22 @@
 using VisualProgrammingProject.Modules.Module4.Helpers;
-using VisualProgrammingProject.Modules.Module4.Models;
-using VisualProgrammingProject.Modules.Module4.Repositories.Interfaces;
-using VisualProgrammingProject.Modules.Module4.Repositories.Mock;
-using VisualProgrammingProject.Modules.Module4.Services;
+using VisualProgrammingProject.Modules.Module4.DTO;
+using VisualProgrammingProject.Modules.Module4.DAO.Interfaces;
+using VisualProgrammingProject.Modules.Module4.DAO.Mock;
+using VisualProgrammingProject.Modules.Module4.BUS;
 
 namespace VisualProgrammingProject.Modules.Module4;
 
 // Composition root: substitute repository/context implementations here, not inside Forms/Services.
 public sealed class Module4Composition
 {
-    public AuthorizationService Authorization { get; }
-    public NotificationService Notifications { get; }
-    public MaintenanceService Maintenance { get; }
-    public LostFoundService LostFound { get; }
-    public AccessService Access { get; }
+    public AuthorizationBUS Authorization { get; }
+    public NotificationBUS Notifications { get; }
+    public MaintenanceBUS Maintenance { get; }
+    public LostFoundBUS LostFound { get; }
+    public AccessBUS Access { get; }
     public Module4Composition(ICurrentUserContext context, INotificationRepository notifications,
         IMaintenanceRepository maintenance, ILostFoundRepository lostFound, IAccessLogRepository logs,
-        IAccessPermissionRepository permissions, IReadOnlyList<UserIdentity> tenantDirectory)
+        IAccessPermissionRepository permissions, IReadOnlyList<UserIdentityDTO> tenantDirectory)
     {
         Authorization = new(context);
         Notifications = new(notifications, Authorization);

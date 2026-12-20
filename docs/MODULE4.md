@@ -7,13 +7,17 @@ Tại thư mục repository:
 
 ```powershell
 dotnet build "Visual Programming Project.slnx"
-dotnet run --project VisualProgrammingProject
+dotnet run --project VisualProgrammingProject -- --module4
 ```
 
-Trong `Form1`, bấm **Mở Module 4**. Chọn tài khoản mô phỏng và mở chức năng.
-Đóng cửa sổ chức năng để đổi tài khoản. Các cửa sổ mở dạng modal nên không đổi
-vai trò trong lúc sửa dữ liệu. Đóng/mở lại màn hình demo vẫn giữ cùng bộ dữ liệu;
-thoát ứng dụng sẽ mất các thay đổi.
+Tham số `--module4` mở trực tiếp Module 4 để học/test, không yêu cầu SQL.
+Chọn tài khoản mô phỏng và mở chức năng. Đóng cửa sổ chức năng để đổi tài khoản.
+Các cửa sổ mở dạng modal nên không đổi vai trò trong lúc sửa dữ liệu.
+Chỉ khi dùng --module4, dữ liệu thử mới mất khi thoát.
+
+Chạy không có tham số mở PreviewShell với giao diện Guna UI2. Module 4 dùng
+chung phiên đăng nhập của PreviewStore và lưu dữ liệu trong SQL Server. Chạy riêng với
+--module4 dùng bộ đổi vai trò và các tài khoản dưới đây.
 
 | Tài khoản mẫu | UserID | TenantID | Quyền ra vào ban đầu |
 |---|---:|---:|---|
@@ -21,7 +25,7 @@ thoát ứng dụng sẽ mất các thay đổi.
 | Nguyễn An / P101 | 2 | 101 | Được phép |
 | Trần Bình / P102 | 3 | 102 | Không được phép |
 
-Không sử dụng SQL Server, connection string, database thật, SDK vân tay hay thiết bị cửa.
+Chế độ --module4 không kết nối SQL. Vân tay và mở cửa luôn là mô phỏng.
 Không thu thập dữ liệu sinh trắc học. Các kết quả mở cửa chỉ là kết quả mô phỏng.
 
 ## Chức năng và quyền
@@ -33,67 +37,92 @@ Không thu thập dữ liệu sinh trắc học. Các kết quả mở cửa ch�
 | Thất lạc/nhặt được | Đăng tin, tìm/lọc, chi tiết, cập nhật trạng thái | Đăng cả hai loại tin, tìm/lọc và đọc chi tiết |
 | Ra vào | Cấp/thu hồi quyền, xem quyền và toàn bộ lịch sử | Xem quyền của mình, thử vân tay khớp/sai và mở cửa giả lập |
 
-Quyền ghi được kiểm tra tại service, không chỉ bằng việc ẩn nút.
+Quyền ghi được kiểm tra tại BUS, không chỉ bằng việc ẩn nút.
 Tenant không thể lấy yêu cầu bảo trì của người khác bằng ID.
 Hoàn thành/từ chối bảo trì phải có ghi chú. Admin được đổi lại trạng thái khi cần sửa xử lý.
 Chỉ Admin cập nhật trạng thái tin thất lạc theo phạm vi phân quyền hiện tại.
 
-## Kiến trúc
+## Kiến trúc theo BT05
 
 ```text
-Form -> Service -> Repository interface -> Mock Repository
-           |
-           +-> AuthorizationService -> ICurrentUserContext
+GUI (sự kiện Click, đọc ô nhập, hiển thị DataTable)
+  -> BUS (kiểm tra quyền, dữ liệu và nghiệp vụ)
+    -> DAO / Repository interface (đọc, ghi dữ liệu)
+DTO là các class truyền dữ liệu giữa các tầng.
 
 Modules/Module4/
-  Models/Entities.cs
-  Repositories/Interfaces/Repositories.cs
-  Repositories/Mock/MockRepositories.cs
-  Repositories/Mock/MockSeedData.cs
-  Services/{Notification,Maintenance,LostFound,Access}Service.cs
-  Forms/Frm{Notifications,Maintenance,LostFound,AccessHistory}.cs
-  Forms/FrmModule4Demo.cs
-  Forms/UiSupport.cs
+  GUI/Frm{Notifications,Maintenance,LostFound,AccessHistory}.cs
+  GUI/FrmModule4Demo.cs
+  GUI/UiSupport.cs
+  BUS/{Notification,Maintenance,LostFound,Access,Authorization}BUS.cs
+  DAO/Interfaces/Repositories.cs
+  DAO/Mock/Mock*Repository.cs
+  DAO/Mock/MockSeedData.cs
+  DTO/*DTO.cs
+  DTO/Enums.cs
   Helpers/{UserContext,DisplayText}.cs
   Module4Composition.cs
 ```
 
-Models và interface được gom theo nhóm trong file để giữ project nhỏ, nhưng từng
-repository có lớp/interface riêng. Form không truy cập mock hoặc danh sách dữ liệu
-trực tiếp. `Module4Composition` tạo service và inject dependency qua constructor.
-Mỗi phiên chỉ tạo một bộ repository dùng chung. Mock lưu record bất biến, trả snapshot,
-tự cấp ID, kiểm tra bản ghi mất và hỗ trợ CancellationToken.
+Cách tổ chức tương ứng bài `23521048_BT05`: GUI lấy dữ liệu màn hình vào DTO,
+gọi BUS; BUS kiểm tra rồi gọi DAO. GUI nhận kết quả và tải lại DataGridView qua
+DataTable. Mỗi nút có hàm được đặt tên như `btnThem_Click`, `btnSua_Click`,
+`btnTimKiem_Click`; hàm `LayDuLieuManHinh` tạo DTO từ ô nhập.
 
-`Form1.cs` chỉ thêm lời gọi `InitializeModule4Launcher()`; nút và vòng đời demo nằm
-trong partial `Form1.Module4.cs`. `Program.cs`, Designer và resource gốc được giữ nguyên.
+Ví dụ thông báo: `btnThem_Click` mở hộp nhập; khi Lưu, GUI gọi
+`bus.SaveAsync(LayDuLieuManHinh(edit, id))`. BUS kiểm tra Admin, tiêu đề và nội dung;
+nếu Id bằng 0 thì thêm mới, nếu có Id thì cập nhật. DAO tự cấp Id; GUI tải lại bảng.
 
-## Tích hợp Module 1
+DTO dùng class, constructor và thuộc tính get/set; không dùng record/with.
+DAO trả bản sao DTO để việc sửa ô nhập hoặc đối tượng bên ngoài không tự thay đổi
+kho dữ liệu. Đã bỏ MemoryTable generic dùng chung và reflection khi lấy Id của dòng.
+Điều kiện vân tay được trình bày bằng if/else: sai vân tay, không có quyền, hoặc được phép.
 
-1. Cài đặt `ICurrentUserContext` từ phiên đăng nhập thật: `Current` gồm UserId,
-   TenantId, DisplayName, Role. Dùng danh tính được hệ thống xác thực, không lấy từ form nhập.
-2. Cung cấp danh sách cư dân hợp lệ cho `tenantDirectory` tại composition root.
-   Demo dùng snapshot hai cư dân. Khi hệ thống chung có quản lý cư dân động, nạp lại
-   danh sách tại vòng đời phiên phù hợp hoặc bổ sung provider danh sách ở tầng composition/service.
-3. Tạo `Module4Composition` với context và repository của ứng dụng chung. Mở bốn Form
-   bằng service và `Authorization` tương ứng. Bỏ `FrmModule4Demo` và launcher khi
-   navigation thật đã sẵn sàng; không phải sửa bốn form nghiệp vụ.
-4. Đóng cửa sổ nghiệp vụ khi đăng xuất/đổi phiên. Không dùng role switcher demo trong bản thật.
+Giữ async/await và interface Repository để dùng chung BUS cho SQL và bộ nhớ.
+không chép phần Provider/Stored Procedure của BT05 trong lần refactor này.
+`Mock*Repository` chính là các lớp DAO mẫu, mỗi nhóm có một file riêng.
+`Module4Composition` tạo một bộ DAO/BUS dùng chung trong phiên. GUI không đọc danh sách
+bộ nhớ trực tiếp và không tự tạo DAO mới mỗi lần bấm nút.
 
-## Tích hợp SQL Server sau này
+`UiSupport` gom bố cục, hộp nhập, thông báo lỗi và khóa nút khi đang xử lý.
+Các form dùng Guna UI2 qua AppButton, AppTextBox, AppComboBox và Guna2DataGridView.
+Các lớp này dùng chung giao diện với những module còn lại.
 
-Chưa có script hoặc lớp kết nối SQL trong giai đoạn này. Tạo các lớp
-`SqlNotificationRepository`, `SqlMaintenanceRepository`, `SqlLostFoundRepository`,
-`SqlAccessLogRepository`, `SqlAccessPermissionRepository` thực hiện các interface hiện có,
-rồi thay dependency tại composition root. Không cần thay giao diện hoặc logic nghiệp vụ
-cho việc thay nơi lưu dữ liệu.
+### Khi ghép code cũ
 
-| Bảng dự kiến | Model | Trường chính |
+Namespace đổi: Forms -> GUI, Services -> BUS, Models -> DTO, Repositories -> DAO
+(trong phạm vi Modules.Module4). Các lớp Service đổi hậu tố thành BUS, các model
+đổi hậu tố thành DTO. `AuthorizationBUS` chuyển vào BUS. SaveAsync của thông báo
+và CreateAsync của bảo trì/thất lạc nhận DTO. Cần cập nhật using và các nơi gọi API
+này khi ghép với unofficial_code; không giữ đồng thời hai bản Module 4 trong project.
+
+## Tích hợp SQL Server và Module 1
+
+Chạy ứng dụng bình thường để dùng Guna UI và SQL. Tài khoản, vai trò và TenantID lấy từ Users và Tenants.
+PreviewApplication.CreateSql tạo DAO trong DAO/SqlDao.cs và chuyển vào BUS. Cả bốn form dùng chung phiên đăng nhập.
+Tham số --module4 chỉ dành cho bài thực hành độc lập trong bộ nhớ.
+
+Máy hiện tại dùng Windows Authentication, server (localdb)\MSSQLLocalDB, database SQL2025DEV.
+Máy khác có thể đặt SMARTSTAY_SQL_CONNECTION trỏ tới database riêng. Ví dụ cho cấu hình cũ trong PowerShell
+
+    $env:SMARTSTAY_SQL_CONNECTION = 'Server=localhost\SQL2025DEV;Database=SmartBoardingHouseDB;Integrated Security=True;TrustServerCertificate=True'
+    sqlcmd -S 'localhost\SQL2025DEV' -d SmartBoardingHouseDB -E -C -b -i UpgradeSmartStay.sql
+    dotnet run --project VisualProgrammingProject
+
+Chạy script trên database đã chọn. Script bổ sung bảng và cột còn thiếu, giữ dữ liệu hiện có và không tạo tài khoản mặc định.
+Cần có tài khoản quản trị trong Users để đăng nhập. Không chạy script dữ liệu mẫu trên database đang sử dụng.
+
+Kiểm thử từ thư mục gốc bằng lệnh dưới đây. Bài kiểm thử đọc cấu hình hiện tại rồi tạo và xóa một database riêng trên LocalDB.
+
+    dotnet run --project tests/Preview.Tests -- --sql
+
+| Bảng SQL | Model | Trường chính |
 |---|---|---|
-| Notifications | Notification | Id, Title, Content, Category, CreatedByUserId, CreatedAt, UpdatedAt |
-| MaintenanceRequests | MaintenanceRequest | Id, TenantId, Room, Title, Description, Status, ProcessingNotes, CreatedAt, UpdatedAt |
-| LostFoundItems | LostFoundItem | Id, PostedByUserId, TenantId (nullable), Title, Description, Location, Contact, Type, Status, CreatedAt, UpdatedAt |
-| AccessLogs | AccessLog | Id, UserId, TenantId, OccurredAt, Result, DoorOpened, Reason |
-| Chờ thống nhất: quyền ra vào | AccessPermission | TenantId, IsGranted, ChangedByUserId, UpdatedAt |
+| AppNotifications | NotificationDTO | Id, Title, Content, Category, CreatedByUserId, CreatedAt, UpdatedAt |
+| MaintenanceRequests | MaintenanceRequestDTO | Id, TenantId, Room, Title, Description, Status, ProcessingNotes, CreatedAt, UpdatedAt |
+| LostFoundItems | LostFoundItemDTO | Id, PostedByUserId, TenantId (nullable), Title, Description, Location, Contact, Type, Status, CreatedAt, UpdatedAt |
+| AccessLogs | AccessLogDTO | Id, UserId, TenantId, OccurredAt, Result, DoorOpened, Reason |
+| Chờ thống nhất: quyền ra vào | AccessPermissionDTO | TenantId, IsGranted, ChangedByUserId, UpdatedAt |
 
 - ID hiện là `int` tạm thời; khóa và quan hệ UserID/TenantID phải thống nhất với nhóm.
   Nếu đổi kiểu ID ở database, thống nhất lớp ánh xạ hoặc cập nhật contract trước tích hợp.
@@ -104,7 +133,7 @@ cho việc thay nơi lưu dữ liệu.
   `AddAsync` trả bản ghi có ID; update/delete không tìm thấy phải báo lỗi.
 - Giữ ánh xạ enum ổn định; quy định FK, ràng buộc và migration cùng nhóm sau.
 - AccessLog chỉ có thêm/đọc. Chưa có quyền thì mặc định từ chối. Ghi log cả vân tay
-  sai và không có quyền. Nếu ghi log thất bại, service không trả kết quả mở cửa thành công.
+  sai và không có quyền. Nếu ghi log thất bại, BUS không trả kết quả mở cửa thành công.
 - `SemaphoreSlim` đồng bộ thao tác quyền/xác thực trong một phiên demo. Hệ thống SQL
   nhiều tiến trình hoặc thiết bị thật cần thiết kế transaction, concurrency và audit ở
   server phù hợp; khóa bộ nhớ hiện tại không thay thế các bảo đảm đó.
@@ -127,8 +156,8 @@ dotnet run --project tests/Module4.Tests -- --ui-smoke
 dotnet build "Visual Programming Project.slnx" -c Release
 ```
 
-Lần kiểm chứng triển khai: **90 assertions đạt**, gồm **56** kiểm tra nghiệp vụ/repository
-và **34** kiểm tra form/thao tác. Ảnh kiểm tra được tạo trong `work/qa` (không commit).
+Lần kiểm chứng triển khai: **95 assertions đạt**, gồm kiểm tra nghiệp vụ/DAO,
+bản sao DTO, phân quyền và form/thao tác. Ảnh kiểm tra được tạo trong `work/qa` (không commit).
 Đây là kiểm thử tự động và render, không phải chứng nhận tương thích mọi DPI/độ phân giải.
 
 Kịch bản feedback nhanh:
@@ -143,6 +172,6 @@ Kịch bản feedback nhanh:
 
 ## Phạm vi hoàn thành
 
-Đã triển khai bốn form, service phân quyền, mock repository, dữ liệu mẫu, demo role switcher,
+Đã triển khai bốn form, BUS phân quyền, mock repository, dữ liệu mẫu, demo role switcher,
 test harness và tài liệu tích hợp. Build Debug và Release được kiểm tra trong quá trình bàn giao.
-SQL Server, database chung, đăng nhập thật và thiết bị thật thuộc giai đoạn sau.
+Bản chính dùng SQL Server và đăng nhập chung. Chưa kết nối thiết bị thật.
