@@ -110,14 +110,7 @@ namespace VisualProgrammingProject.Forms
 
         private void LoadTenants()
         {
-            dgvTenants.DataSource = Database.GetData(
-                @"SELECT T.TenantID, U.UserID, U.Username,
-                         T.FullName, T.Phone, T.Email,
-                         T.CitizenID, U.IsActive
-                  FROM Tenants T
-                  JOIN Users U ON T.UserID = U.UserID
-                  ORDER BY T.TenantID DESC"
-            );
+            dgvTenants.DataSource = TenantDAL.GetAll();
         }
 
         private void BtnAdd_Click(object? sender, EventArgs e)

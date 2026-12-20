@@ -2,6 +2,11 @@ using VisualProgrammingProject.Modules.Module4.Models;
 
 namespace VisualProgrammingProject.Modules.Module4.Helpers;
 
+public sealed class SignedInUserContext(UserIdentity identity) : ICurrentUserContext
+{
+    public UserIdentity Current => identity;
+}
+
 // Module 1 can implement this interface using its authenticated session.
 public interface ICurrentUserContext { UserIdentity Current { get; } }
 

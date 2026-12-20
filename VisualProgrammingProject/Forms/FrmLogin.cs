@@ -82,39 +82,24 @@ namespace VisualProgrammingProject.Forms
 
             try
             {
-                var table = Database.GetData(
-                    @"SELECT U.UserID, U.Username, U.PasswordHash,
-                             U.Role, T.TenantID
-                      FROM Users U
-                      LEFT JOIN Tenants T ON U.UserID = T.UserID
-                      WHERE U.Username = @Username
-                        AND U.IsActive = 1",
-                    new SqlParameter("@Username", username)
-                );
+                var user = UserDAL.GetByUsername(username);
 
-                if (table.Rows.Count == 0)
+                if (user == null)
                 {
                     MessageBox.Show("Tài khoản không tồn tại hoặc đã bị khóa.");
                     return;
                 }
 
-                var row = table.Rows[0];
-
-                string passwordHash = row["PasswordHash"].ToString() ?? "";
-
-                if (!PasswordHelper.VerifyPassword(password, passwordHash))
+                if (!PasswordHelper.VerifyPassword(password, user.PasswordHash))
                 {
                     MessageBox.Show("Mật khẩu không chính xác.");
                     return;
                 }
 
-                Session.UserID = Convert.ToInt32(row["UserID"]);
-                Session.Username = row["Username"].ToString() ?? "";
-                Session.Role = row["Role"].ToString() ?? "";
-
-                Session.TenantID = row["TenantID"] == DBNull.Value
-                    ? null
-                    : Convert.ToInt32(row["TenantID"]);
+                Session.UserID = user.UserID;
+                Session.Username = user.Username;
+                Session.Role = user.Role;
+                Session.TenantID = user.TenantID;
 
                 Form mainForm;
 

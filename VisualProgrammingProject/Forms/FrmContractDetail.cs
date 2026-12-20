@@ -144,94 +144,40 @@ namespace VisualProgrammingProject.Forms
         {
             try
             {
-                string sql = @"
-                    SELECT
-                        C.ContractID,
-                        R.RoomName,
-                        T.FullName,
-                        T.Phone,
-                        T.Email,
-                        T.CitizenID,
-                        C.StartDate,
-                        C.EndDate,
-                        C.RentPrice,
-                        C.Status,
-                        C.SignatureStatus,
-                        C.SignedBy,
-                        C.SignedAt,
-                        C.PdfDriveUrl,
-                        C.PdfLocalPath
-                    FROM Contracts C
-                    INNER JOIN Rooms R ON C.RoomID = R.RoomID
-                    INNER JOIN Tenants T ON C.TenantID = T.TenantID
-                    WHERE C.ContractID = @ContractID";
+                var c = ContractDAL.GetDetail(contractID);
 
-                var table = Database.GetData(
-                    sql,
-                    new SqlParameter("@ContractID", contractID)
-                );
-
-                if (table.Rows.Count == 0)
+                if (c == null)
                 {
                     MessageBox.Show("Không tìm thấy hợp đồng.");
                     Close();
                     return;
                 }
 
-                var row = table.Rows[0];
+                lblContractID.Text = c.ContractID.ToString();
+                lblRoom.Text = c.RoomName;
+                lblTenant.Text = c.FullName;
+                lblPhone.Text = c.Phone;
+                lblEmail.Text = c.Email;
+                lblCitizenID.Text = c.CitizenID;
 
-                lblContractID.Text = row["ContractID"].ToString();
-                lblRoom.Text = row["RoomName"].ToString();
-                lblTenant.Text = row["FullName"].ToString();
+                lblStartDate.Text = c.StartDate.ToString("dd/MM/yyyy");
+                lblEndDate.Text = c.EndDate.ToString("dd/MM/yyyy");
+                lblRent.Text = c.RentPrice.ToString("N0") + " VNĐ/tháng";
+                lblStatus.Text = c.Status;
 
-                lblPhone.Text = row["Phone"] == DBNull.Value
-                    ? ""
-                    : row["Phone"].ToString();
-
-                lblEmail.Text = row["Email"] == DBNull.Value
-                    ? ""
-                    : row["Email"].ToString();
-
-                lblCitizenID.Text = row["CitizenID"] == DBNull.Value
-                    ? ""
-                    : row["CitizenID"].ToString();
-
-                lblStartDate.Text =
-                    Convert.ToDateTime(row["StartDate"]).ToString("dd/MM/yyyy");
-
-                lblEndDate.Text =
-                    Convert.ToDateTime(row["EndDate"]).ToString("dd/MM/yyyy");
-
-                lblRent.Text =
-                    Convert.ToDecimal(row["RentPrice"]).ToString("N0") + " VNĐ/tháng";
-
-                lblStatus.Text = row["Status"].ToString();
-
-                lblSignatureStatus.Text =
-                    row["SignatureStatus"] == DBNull.Value
+                lblSignatureStatus.Text = string.IsNullOrEmpty(c.SignatureStatus)
                     ? "Chưa có trạng thái"
-                    : row["SignatureStatus"].ToString();
+                    : c.SignatureStatus;
 
-                lblSignedBy.Text =
-                    row["SignedBy"] == DBNull.Value
+                lblSignedBy.Text = string.IsNullOrEmpty(c.SignedBy)
                     ? "Chưa xác nhận"
-                    : row["SignedBy"].ToString();
+                    : c.SignedBy;
 
-                lblSignedAt.Text =
-                    row["SignedAt"] == DBNull.Value
-                    ? "Chưa xác nhận"
-                    : Convert.ToDateTime(row["SignedAt"])
-                        .ToString("dd/MM/yyyy HH:mm:ss");
+                lblSignedAt.Text = c.SignedAt?.ToString("dd/MM/yyyy HH:mm:ss")
+                    ?? "Chưa xác nhận";
 
-                pdfDriveUrl =
-                    row["PdfDriveUrl"] == DBNull.Value
-                    ? ""
-                    : row["PdfDriveUrl"].ToString() ?? "";
-
-                pdfLocalPath =
-                    row["PdfLocalPath"] == DBNull.Value
-                    ? ""
-                    : row["PdfLocalPath"].ToString() ?? "";
+                pdfDriveUrl = c.PdfDriveUrl;
+                pdfLocalPath = c.PdfLocalPath;
 
                 btnOpenPdf.Enabled =
                     !string.IsNullOrWhiteSpace(pdfDriveUrl) ||
