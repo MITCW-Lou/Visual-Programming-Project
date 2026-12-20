@@ -28,12 +28,6 @@ public sealed class Module3Composition
         Revenue = new(invoiceRepo, paymentRepo, Authorization);
     }
 
-    internal static Module3Composition CreateSql(ICurrentUserContext context)
-    {
-        var repository = new SqlFinanceRepository();
-        return new(context, repository, repository, repository, repository);
-    }
-
     public static async Task<Module3Composition> CreateMockAsync(MockCurrentUserContext context)
     {
         var directory = new MockTenantBillingDirectory();
@@ -42,5 +36,10 @@ public sealed class Module3Composition
         var reminders = new MockPaymentReminderRepository();
         await MockSeedData.PopulateAsync(invoices, payments, reminders);
         return new(context, directory, invoices, payments, reminders);
+    }
+    public static Module3Composition CreateSql(ICurrentUserContext context)
+    {
+        var repo = new Repositories.SqlFinanceRepository();
+        return new(context, repo, repo, repo, repo);
     }
 }

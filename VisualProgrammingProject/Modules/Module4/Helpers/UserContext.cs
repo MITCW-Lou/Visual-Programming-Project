@@ -2,6 +2,10 @@ using VisualProgrammingProject.Modules.Module4.DTO;
 
 namespace VisualProgrammingProject.Modules.Module4.Helpers;
 
+public sealed class SignedInUserContext(UserIdentityDTO identity) : ICurrentUserContext
+{
+    public UserIdentityDTO Current => identity;
+}
 // Module 1 can implement this interface using its authenticated session.
 public interface ICurrentUserContext { UserIdentityDTO Current { get; } }
 

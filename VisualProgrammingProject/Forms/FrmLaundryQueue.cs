@@ -257,8 +257,7 @@ namespace VisualProgrammingProject.Forms
                     return;
                 }
 
-                DataTable dt = LaundryQueueDAL.GetByTenant(
-                    Session.TenantID.Value);
+                var dt = LaundryQueueDAL.GetByTenant(Session.TenantID.Value);
 
                 dgvQueue.DataSource = dt;
 

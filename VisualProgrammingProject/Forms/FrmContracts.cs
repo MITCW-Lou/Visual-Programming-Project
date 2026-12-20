@@ -109,12 +109,7 @@ namespace VisualProgrammingProject.Forms
 
         private void LoadRooms()
         {
-            cboRoom.DataSource = Database.GetData(
-                @"SELECT RoomID, RoomName
-                  FROM Rooms
-                  WHERE Status = 'Available'
-                  ORDER BY RoomName"
-            );
+            cboRoom.DataSource = RoomDAL.GetAvailable();
 
             cboRoom.DisplayMember = "RoomName";
             cboRoom.ValueMember = "RoomID";
@@ -123,13 +118,7 @@ namespace VisualProgrammingProject.Forms
 
         private void LoadTenants()
         {
-            cboTenant.DataSource = Database.GetData(
-                @"SELECT T.TenantID, T.FullName
-                  FROM Tenants T
-                  JOIN Users U ON T.UserID = U.UserID
-                  WHERE U.IsActive = 1
-                  ORDER BY T.FullName"
-            );
+            cboTenant.DataSource = TenantDAL.GetActive();
 
             cboTenant.DisplayMember = "FullName";
             cboTenant.ValueMember = "TenantID";
@@ -138,15 +127,7 @@ namespace VisualProgrammingProject.Forms
 
         private void LoadContracts()
         {
-            dgvContracts.DataSource = Database.GetData(
-                @"SELECT C.ContractID, R.RoomName,
-                         T.FullName, C.StartDate,
-                         C.EndDate, C.RentPrice, C.Status
-                  FROM Contracts C
-                  JOIN Rooms R ON C.RoomID = R.RoomID
-                  JOIN Tenants T ON C.TenantID = T.TenantID
-                  ORDER BY C.ContractID DESC"
-            );
+            dgvContracts.DataSource = ContractDAL.GetAll();
 
             LoadRooms();
         }

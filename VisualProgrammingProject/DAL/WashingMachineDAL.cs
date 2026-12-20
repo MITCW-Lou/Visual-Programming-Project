@@ -1,7 +1,8 @@
-﻿
+﻿using System.Linq;
+using Microsoft.Data.SqlClient;
 using System;
 using System.Data;
-using Microsoft.Data.SqlClient;
+using VisualProgrammingProject.DTO;
 
 namespace VisualProgrammingProject.DAL
 {
@@ -24,6 +25,24 @@ namespace VisualProgrammingProject.DAL
                 sql,
                 new SqlParameter("@Keyword", "%" + keyword + "%")
             );
+        }
+
+        public static List<WashingMachineDTO> GetAvailableForBooking()
+        {
+            string sql = @"
+        SELECT m.MachineID, m.MachineName, m.Status, m.Description
+        FROM WashingMachines m
+        WHERE m.Status = 'Available'
+            AND NOT EXISTS (SELECT 1 FROM LaundryBookings b
+                            WHERE b.MachineID = m.MachineID
+                              AND b.BookingStatus IN ('Pending', 'Confirmed', 'InProgress'))
+            AND NOT EXISTS (SELECT 1 FROM LaundryQueue q
+                            WHERE q.MachineID = m.MachineID
+                              AND q.QueueStatus = 'Offered'
+                              AND q.OfferExpiresAt > SYSDATETIME())
+        ORDER BY m.MachineID";
+
+            return Database.GetData(sql).AsEnumerable().Select(DtoMapper.ToMachine).ToList();
         }
 
         // Thêm máy giặt với trạng thái ban đầu là Đang trống

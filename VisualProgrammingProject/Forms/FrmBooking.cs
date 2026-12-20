@@ -314,33 +314,7 @@ namespace VisualProgrammingProject.Forms
         {
             try
             {
-                string sql = @"
-                    SELECT
-                        m.MachineID,
-                        m.MachineName,
-                        m.Status,
-                        m.Description
-                    FROM WashingMachines m
-                    WHERE m.Status = 'Available'
-                        AND NOT EXISTS
-                        (
-                            SELECT 1
-                            FROM LaundryBookings b
-                            WHERE b.MachineID = m.MachineID
-                                AND b.BookingStatus IN
-                                    ('Pending', 'Confirmed', 'InProgress')
-                        )
-                        AND NOT EXISTS
-                        (
-                            SELECT 1
-                            FROM LaundryQueue q
-                            WHERE q.MachineID = m.MachineID
-                                AND q.QueueStatus = 'Offered'
-                                AND q.OfferExpiresAt > SYSDATETIME()
-                        )
-                    ORDER BY m.MachineID";
-
-                dgvMachines.DataSource = Database.GetData(sql);
+                dgvMachines.DataSource = WashingMachineDAL.GetAvailableForBooking();
 
                 SetHeader(dgvMachines, "MachineID", "Mã máy");
                 SetHeader(dgvMachines, "MachineName", "Tên máy");
@@ -375,6 +349,10 @@ namespace VisualProgrammingProject.Forms
                 SetHeader(dgvBookings, "ReservationExpiresAt", "Hạn xác nhận");
                 SetHeader(dgvBookings, "ArrivalCondition", "Tình trạng máy");
 
+
+                if (dgvBookings.Columns.Contains("CreatedAt"))
+                    dgvBookings.Columns["CreatedAt"].Visible = false;
+
                 UpdateBookingButtons();
                 UpdateCountdown();
             }
@@ -408,6 +386,10 @@ namespace VisualProgrammingProject.Forms
                 SetHeader(dgvSessions, "PowerStatus", "Nguồn điện");
                 SetHeader(dgvSessions, "SessionStatus", "Trạng thái phiên");
                 SetHeader(dgvSessions, "Note", "Ghi chú");
+
+
+                if (dgvSessions.Columns.Contains("TenantID"))
+                    dgvSessions.Columns["TenantID"].Visible = false;
 
                 UpdateSessionButtons();
             }

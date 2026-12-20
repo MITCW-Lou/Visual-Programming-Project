@@ -108,11 +108,7 @@ namespace VisualProgrammingProject.Forms
 
         private void LoadRooms()
         {
-            dgvRooms.DataSource = Database.GetData(
-                @"SELECT RoomID, RoomName, Floor, Area,
-                         MonthlyRent, Status
-                  FROM Rooms ORDER BY RoomID"
-            );
+            dgvRooms.DataSource = RoomDAL.GetAll();
         }
 
         private bool ValidateInput()

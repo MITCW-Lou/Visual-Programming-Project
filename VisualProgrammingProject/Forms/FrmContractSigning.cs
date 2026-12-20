@@ -102,28 +102,9 @@ namespace VisualProgrammingProject.Forms
                     return;
                 }
 
-                string sql = @"
-                    SELECT
-                        C.ContractID,
-                        R.RoomName,
-                        T.FullName,
-                        C.StartDate,
-                        C.EndDate,
-                        C.RentPrice,
-                        C.SignatureStatus
-                    FROM Contracts C
-                    INNER JOIN Rooms R ON C.RoomID = R.RoomID
-                    INNER JOIN Tenants T ON C.TenantID = T.TenantID
-                    WHERE C.ContractID = @ContractID
-                      AND C.TenantID = @TenantID";
+                var c = ContractDAL.GetSigningInfo(contractID, Session.TenantID.Value);
 
-                var table = Database.GetData(
-                    sql,
-                    new SqlParameter("@ContractID", contractID),
-                    new SqlParameter("@TenantID", Session.TenantID.Value)
-                );
-
-                if (table.Rows.Count == 0)
+                if (c == null)
                 {
                     MessageBox.Show(
                         "Không tìm thấy hợp đồng hoặc bạn không có quyền xem hợp đồng này."
@@ -133,21 +114,15 @@ namespace VisualProgrammingProject.Forms
                     return;
                 }
 
-                var row = table.Rows[0];
-
-                string status =
-                    row["SignatureStatus"]?.ToString() ?? "";
+                string status = c.SignatureStatus;
 
                 lblContractInfo.Text =
-                    "Mã hợp đồng: " + row["ContractID"] + "\n" +
-                    "Phòng: " + row["RoomName"] + "\n" +
-                    "Người thuê: " + row["FullName"] + "\n" +
-                    "Ngày bắt đầu: " +
-                    Convert.ToDateTime(row["StartDate"]).ToString("dd/MM/yyyy") + "\n" +
-                    "Ngày kết thúc: " +
-                    Convert.ToDateTime(row["EndDate"]).ToString("dd/MM/yyyy") + "\n" +
-                    "Giá thuê: " +
-                    Convert.ToDecimal(row["RentPrice"]).ToString("N0") + " VNĐ/tháng\n" +
+                    "Mã hợp đồng: " + c.ContractID + "\n" +
+                    "Phòng: " + c.RoomName + "\n" +
+                    "Người thuê: " + c.FullName + "\n" +
+                    "Ngày bắt đầu: " + c.StartDate.ToString("dd/MM/yyyy") + "\n" +
+                    "Ngày kết thúc: " + c.EndDate.ToString("dd/MM/yyyy") + "\n" +
+                    "Giá thuê: " + c.RentPrice.ToString("N0") + " VNĐ/tháng\n" +
                     "Trạng thái xác nhận: " + status;
 
                 if (status != "Pending")
