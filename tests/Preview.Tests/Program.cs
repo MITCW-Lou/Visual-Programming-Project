@@ -190,7 +190,7 @@ internal static partial class Program
         app.Store.Login("tenant1", "Tenant@123");
         using (var laundry = new PreviewLaundryForm(app.Store))
         {
-            Show(laundry); Button(laundry, "Giữ máy (5 phút)").PerformClick();
+            Show(laundry); Button(laundry, "Giữ máy (15 phút)").PerformClick();
             Check(app.Store.Washes.Any(x => x.TenantId == 101 && x.Status == "Đã giữ chỗ"), "UI booking reserves selected machine");
             Button(laundry, "Bắt đầu giặt").PerformClick();
             Check(app.Store.Washes.Any(x => x.TenantId == 101 && x.Status == "Đang giặt"), "UI starts wash from reservation view"); laundry.Close();

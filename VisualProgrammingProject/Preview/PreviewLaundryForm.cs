@@ -27,7 +27,7 @@ public sealed class PreviewLaundryForm : ModuleListForm
         }
         else
         {
-            Toolbar.Controls.Add(Ui.Button("Giữ máy (5 phút)", ReserveAsync));
+            Toolbar.Controls.Add(Ui.Button("Giữ máy (15 phút)", ReserveAsync));
             Toolbar.Controls.Add(mode); Toolbar.Controls.Add(Ui.Button("Bắt đầu giặt", StartAsync));
             Toolbar.Controls.Add(Ui.Button("Trả máy / Hoàn tất", () => FinishAsync(false)));
             Toolbar.Controls.Add(Ui.Button("Giặt tiếp", ContinueAsync));

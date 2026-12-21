@@ -255,7 +255,7 @@ public sealed partial class PreviewStore :
             wash = wash with { Id=key };
             Exec("UPDATE dbo.WashingMachines SET Status='InUse' WHERE MachineID=@p0",machineId);
         }
-        Washes.Add(wash); Notify(tenantId, $"Đã giữ {Machines.Single(x => x.Id == machineId).Name}. Xác nhận giặt trong 5 phút."); return wash;
+        Washes.Add(wash); Notify(tenantId, $"Đã giữ {Machines.Single(x => x.Id == machineId).Name}. Xác nhận giặt trong 15 phút."); return wash;
     }
     public void StartWash(int id, string mode)
         => Change(() => StartWashCore(id, mode));
