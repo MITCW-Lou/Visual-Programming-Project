@@ -1,3 +1,4 @@
+using VisualProgrammingProject.Services;
 using Microsoft.Data.SqlClient;
 using VisualProgrammingProject.Preview;
 using VisualProgrammingProject.DAL;
@@ -31,7 +32,21 @@ internal static partial class Program
                     Check(Descendants(shell).OfType<DataGridView>().Any(g => g.Visible && g.Rows.Count == 1),
                         $"SQL {route} grid displays the seeded row on open");
                 }
+                shell.Navigate("contracts");
+                Application.DoEvents();
+                Check(Descendants(shell).Any(c => c.Visible && c.Text == "Xuất PDF") &&
+                    !Descendants(shell).Any(c => c.Visible && c.Text == "Ký hợp đồng"), "Admin contract toolbar");
                 shell.Close();
+                Check(app.Store.Login("test","Tenant@123"), "Tenant session for contract screen");
+                using var tenantShell = new PreviewShell(app);
+                tenantShell.StartPosition = FormStartPosition.Manual;
+                tenantShell.Location = new Point(-20000, -20000);
+                tenantShell.Show();
+                tenantShell.Navigate("contracts");
+                Application.DoEvents();
+                Check(new[] { "Xuất PDF", "Chi tiết", "Ký hợp đồng" }.All(label =>
+                    Descendants(tenantShell).Any(c => c.Visible && c.Text == label)), "Tenant PDF and signing controls");
+                tenantShell.Close();
             }
             catch (Exception ex) { failure = ex; }
         });
@@ -86,6 +101,25 @@ internal static partial class Program
             s = app.Store;
             Check(s.Login("test","Tenant@123") && s.Contracts.Single().End==DateTime.Today.AddMonths(7),"Tenant and contract persisted");
             Check((await app.Finance.Invoices.ListAsync()).Single().Id==invoice.Id && (await app.Finance.Debt.ListRemindersAsync()).Count==1,"SQL invoice, payment and reminder");
+            Check(ContractDAL.GetDetail(contract.Id,tenant+1) == null,"Other tenant cannot read contract");
+            var detail = ContractDAL.GetDetail(contract.Id,tenant)!;
+            var pdf = new ContractPdfService();
+            var output = Directory.CreateDirectory(Path.Combine("work","pdf-tests",name)).FullName;
+            var draft = Path.Combine(output,"draft.pdf");
+            pdf.Export(detail,draft);
+            Check(File.ReadAllBytes(draft).AsSpan().StartsWith("%PDF-"u8),"Draft PDF");
+            var signer = new ContractSignatureService(pdf,null);
+            var path = await signer.SignContractAsync(contract.Id,tenant,detail.FullName);
+            try
+            {
+                var signed = ContractDAL.GetDetail(contract.Id,tenant)!;
+                var copy = Path.Combine(output,"signed.pdf");
+                pdf.Export(signed,copy);
+                Check(signed.SignatureStatus=="Signed" && signed.PdfLocalPath==path &&
+                    File.ReadAllBytes(path).SequenceEqual(File.ReadAllBytes(copy)), "Signed PDF saved and re-exported unchanged");
+                Console.WriteLine(output);
+            }
+            finally { File.Delete(path); }
             s.JoinQueue();
             s.StartWash(s.Washes.Single().Id,"Nhanh");
             Check(PreviewApplication.CreateSql().Store.Washes.Single().Status=="Đang giặt","Wash persisted");

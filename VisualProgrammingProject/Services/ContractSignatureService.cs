@@ -11,11 +11,11 @@ namespace VisualProgrammingProject.Services
     public class ContractSignatureService
     {
         private readonly ContractPdfService pdfService;
-        private readonly GoogleDriveService driveService;
+        private readonly GoogleDriveService? driveService;
 
         public ContractSignatureService(
             ContractPdfService pdfService,
-            GoogleDriveService driveService)
+            GoogleDriveService? driveService)
         {
             this.pdfService = pdfService;
             this.driveService = driveService;
@@ -60,7 +60,7 @@ namespace VisualProgrammingProject.Services
                     INNER JOIN Rooms R ON C.RoomID = R.RoomID
                     INNER JOIN Tenants T ON C.TenantID = T.TenantID
                     WHERE C.ContractID = @ContractID
-                      AND C.TenantID = @TenantID";
+                      AND C.TenantID = @TenantID AND C.Status=N'Active' AND C.EndDate>=CAST(GETDATE() AS date)";
 
                 using SqlCommand cmd = new SqlCommand(sql, conn);
 
@@ -107,11 +107,8 @@ namespace VisualProgrammingProject.Services
             // 3. Tao PDF
             string pdfLocalPath = pdfService.GenerateContractPdf(data);
 
-            // 4. Upload PDF len Google Drive
-            string pdfDriveUrl = await driveService.UploadPdfAsync(pdfLocalPath);
-
-            if (string.IsNullOrWhiteSpace(pdfDriveUrl))
-                throw new Exception("Khong nhan duoc duong dan PDF.");
+            // Drive is optional. Signing locally does not require OAuth.
+            string? pdfDriveUrl = driveService == null ? null : await driveService.UploadPdfAsync(pdfLocalPath);
 
             // 5. Cap nhat SQL Server trong transaction
             using (SqlConnection conn = Database.GetConnection())
@@ -131,14 +128,14 @@ namespace VisualProgrammingProject.Services
                             PdfLocalPath = @PdfLocalPath
                         WHERE ContractID = @ContractID
                           AND TenantID = @TenantID
-                          AND SignatureStatus = N'Pending'";
+                          AND Status=N'Active' AND EndDate>=CAST(GETDATE() AS date) AND SignatureStatus = N'Pending'";
 
                     using (SqlCommand cmd = new SqlCommand(
                         updateSql, conn, transaction))
                     {
                         cmd.Parameters.Add("@SignedAt", SqlDbType.DateTime2).Value = data.SignedAt;
                         cmd.Parameters.Add("@SignedBy", SqlDbType.NVarChar, 150).Value = signedBy;
-                        cmd.Parameters.Add("@PdfDriveUrl", SqlDbType.NVarChar, 1000).Value = pdfDriveUrl;
+                        cmd.Parameters.Add("@PdfDriveUrl", SqlDbType.NVarChar, 1000).Value = (object?)pdfDriveUrl ?? DBNull.Value;
                         cmd.Parameters.Add("@PdfLocalPath", SqlDbType.NVarChar, 1000).Value = pdfLocalPath;
                         cmd.Parameters.Add("@ContractID", SqlDbType.Int).Value = contractID;
                         cmd.Parameters.Add("@TenantID", SqlDbType.Int).Value = tenantID;
@@ -177,7 +174,7 @@ namespace VisualProgrammingProject.Services
                 }
             }
 
-            return pdfDriveUrl;
+            return pdfDriveUrl ?? pdfLocalPath;
         }
     }
 }

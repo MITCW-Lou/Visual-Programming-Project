@@ -90,6 +90,13 @@ public sealed class PreviewContractsForm : ModuleListForm
     public PreviewContractsForm(PreviewStore store) : base("Hợp đồng thuê phòng")
     {
         this.store = store; store.RequireUser(); Toolbar.Controls.Add(Ui.Button("Làm mới", RefreshAsync));
+        if (store.UsesSql)
+        {
+            Toolbar.Controls.Add(Ui.Button("Chi tiết", DetailAsync));
+            Toolbar.Controls.Add(Ui.Button("Xuất PDF", ExportAsync));
+            if (!store.IsAdmin) Toolbar.Controls.Add(Ui.Button("Ký hợp đồng", SignAsync));
+            ((TableLayoutPanel)Toolbar.Parent!).RowStyles[1].Height = 100;
+        }
         if (store.IsAdmin)
         {
             Toolbar.Controls.Add(Ui.Button("Tạo hợp đồng", CreateAsync)); Toolbar.Controls.Add(Ui.Button("Gia hạn", ExtendAsync)); Toolbar.Controls.Add(Ui.Button("Kết thúc hợp đồng", EndAsync));
@@ -103,6 +110,50 @@ public sealed class PreviewContractsForm : ModuleListForm
             Start = x.Start.ToString("dd/MM/yyyy"), End = x.End.ToString("dd/MM/yyyy"), Price = x.Price.ToString("N0") + " đ", Status = !x.Active ? "Đã kết thúc" : x.End < DateTime.Today ? "Hết hạn" : x.Start > DateTime.Today ? "Chưa bắt đầu" : "Hiệu lực" }));
         return Task.CompletedTask;
     }
+    private DTO.ContractDetailDTO SelectedContract()
+    {
+        int id = SelectedId();
+        store.Reload();
+        store.RequireUser();
+        int? tenant = store.IsAdmin ? null : store.RequireTenant();
+        return DAL.ContractDAL.GetDetail(id, tenant)
+            ?? throw new InvalidOperationException("Không tìm thấy hợp đồng thuộc quyền truy cập của bạn.");
+    }
+
+    private Task DetailAsync()
+    {
+        using var dialog = new Forms.FrmContractDetail(SelectedContract());
+        dialog.ShowDialog(this);
+        return Task.CompletedTask;
+    }
+
+    private async Task SignAsync()
+    {
+        var contract = SelectedContract();
+        store.RequireTenant();
+        if (contract.SignatureStatus != "Pending" || contract.Status != "Active" || contract.EndDate < DateTime.Today)
+            throw new InvalidOperationException("Chỉ có thể ký hợp đồng đang chờ ký, chưa kết thúc và chưa hết hạn.");
+        using var dialog = new Forms.FrmContractSigning(contract.ContractID);
+        if (dialog.ShowDialog(this) == DialogResult.OK) await RefreshAsync();
+    }
+
+    private Task ExportAsync()
+    {
+        var contract = SelectedContract();
+        using var save = new SaveFileDialog
+        {
+            Filter = "PDF (*.pdf)|*.pdf", DefaultExt = "pdf", OverwritePrompt = true,
+            FileName = $"HopDong_{contract.ContractID}_{(contract.SignatureStatus == "Signed" ? "DaKy" : "ChuaKy")}.pdf"
+        };
+        if (save.ShowDialog(this) == DialogResult.OK)
+        {
+            new Services.ContractPdfService().Export(contract, save.FileName);
+            if (MessageBox.Show(this, "Đã xuất PDF. Mở tệp ngay?", "Hợp đồng", MessageBoxButtons.YesNo) == DialogResult.Yes)
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(save.FileName) { UseShellExecute = true });
+        }
+        return Task.CompletedTask;
+    }
+
     private async Task CreateAsync()
     {
         using var edit = new EditorDialog("Tạo hợp đồng thuê");

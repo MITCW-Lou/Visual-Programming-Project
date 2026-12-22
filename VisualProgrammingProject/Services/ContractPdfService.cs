@@ -10,25 +10,42 @@ namespace VisualProgrammingProject.Services
 {
     public class ContractPdfService
     {
+        public static string Folder => Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SmartStay", "Contracts");
+
         public string GenerateContractPdf(ContractPdfData data)
         {
-            if (data == null)
-                throw new ArgumentNullException(nameof(data));
+            Directory.CreateDirectory(Folder);
+            string path = Path.Combine(Folder, $"HopDong_{data.ContractID}_{Guid.NewGuid():N}.pdf");
+            Render(data, path, true);
+            return path;
+        }
 
+        public void Export(DTO.ContractDetailDTO contract, string path)
+        {
+            if (!Path.GetExtension(path).Equals(".pdf", StringComparison.OrdinalIgnoreCase))
+                throw new ArgumentException("Hãy chọn tệp có đuôi .pdf.");
+            if (contract.SignatureStatus == "Signed")
+            {
+                // Never recreate a signed document from subsequently edited contract data.
+                string source = contract.PdfLocalPath;
+                if (!Path.GetExtension(source).Equals(".pdf", StringComparison.OrdinalIgnoreCase) || !File.Exists(source))
+                    throw new FileNotFoundException("Máy này thiếu bản đã ký. Hãy mở Chi tiết để kiểm tra bản lưu trên Drive.");
+                if (!Path.GetFullPath(source).Equals(Path.GetFullPath(path), StringComparison.OrdinalIgnoreCase))
+                    File.Copy(source, path, true);
+                return;
+            }
+            Render(new ContractPdfData
+            {
+                ContractID = contract.ContractID, RoomName = contract.RoomName, TenantName = contract.FullName,
+                Phone = contract.Phone, Email = contract.Email, CitizenID = contract.CitizenID,
+                StartDate = contract.StartDate, EndDate = contract.EndDate, RentPrice = contract.RentPrice
+            }, path, false);
+        }
+
+        private static void Render(ContractPdfData data, string filePath, bool signed)
+        {
             QuestPDF.Settings.License = LicenseType.Community;
-
-            string folderPath = Path.Combine(
-                AppDomain.CurrentDomain.BaseDirectory,
-                "Contracts"
-            );
-
-            Directory.CreateDirectory(folderPath);
-
-            string filePath = Path.Combine(
-                folderPath,
-                $"HopDong_{data.ContractID}.pdf"
-            );
-
             Document.Create(container =>
             {
                 container.Page(page =>
@@ -43,43 +60,48 @@ namespace VisualProgrammingProject.Services
 
                         column.Item()
                             .AlignCenter()
-                            .Text("HOP DONG THUE PHONG")
+                            .Text("HỢP ĐỒNG THUÊ PHÒNG")
                             .Bold()
                             .FontSize(22);
 
-                        column.Item().Text($"Ma hop dong: {data.ContractID}");
-                        column.Item().Text($"Nguoi thue: {data.TenantName}");
-                        column.Item().Text($"So dien thoai: {data.Phone}");
+                        column.Item().Text($"Mã hợp đồng: {data.ContractID}");
+                        column.Item().Text($"Người thuê: {data.TenantName}");
+                        column.Item().Text($"Số điện thoại: {data.Phone}");
                         column.Item().Text($"Email: {data.Email}");
                         column.Item().Text($"CCCD: {data.CitizenID}");
-                        column.Item().Text($"Phong: {data.RoomName}");
+                        column.Item().Text($"Phòng: {data.RoomName}");
 
                         column.Item().Text(
-                            $"Ngay bat dau: {data.StartDate:dd/MM/yyyy}"
+                            $"Ngày bắt đầu: {data.StartDate:dd/MM/yyyy}"
                         );
 
                         column.Item().Text(
-                            $"Ngay ket thuc: {data.EndDate:dd/MM/yyyy}"
+                            $"Ngày kết thúc: {data.EndDate:dd/MM/yyyy}"
                         );
 
                         column.Item().Text(
-                            $"Gia thue: {data.RentPrice:N0} VND/thang"
+                            $"Giá thuê: {data.RentPrice:N0} VNĐ/tháng"
                         );
 
+                        if (!signed)
+                        {
+                            column.Item().PaddingTop(20).Text("BẢN CHƯA KÝ").Bold();
+                            return;
+                        }
                         column.Item().PaddingTop(20)
-                            .Text("XAC NHAN KY HOP DONG")
+                            .Text("XÁC NHẬN KÝ HỢP ĐỒNG")
                             .Bold();
 
-                        column.Item().Text($"Nguoi xac nhan: {data.SignedBy}");
+                        column.Item().Text($"Người xác nhận: {data.SignedBy}");
 
                         column.Item().Text(
-                            $"Thoi gian xac nhan: {data.SignedAt:dd/MM/yyyy HH:mm:ss}"
+                            $"Thời gian xác nhận: {data.SignedAt:dd/MM/yyyy HH:mm:ss}"
                         );
                     });
                 });
             }).GeneratePdf(filePath);
 
-            return filePath;
+
         }
     }
 }

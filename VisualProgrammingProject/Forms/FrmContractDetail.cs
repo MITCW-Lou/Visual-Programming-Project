@@ -13,7 +13,7 @@ namespace VisualProgrammingProject.Forms
 {
     public partial class FrmContractDetail : Form
     {
-        private readonly int contractID;
+        private readonly DTO.ContractDetailDTO contract;
 
         private Label lblContractID = new Label();
         private Label lblRoom = new Label();
@@ -35,11 +35,11 @@ namespace VisualProgrammingProject.Forms
         private string pdfDriveUrl = "";
         private string pdfLocalPath = "";
 
-        public FrmContractDetail(int contractID)
+        public FrmContractDetail(DTO.ContractDetailDTO contract)
         {
             InitializeComponent();
 
-            this.contractID = contractID;
+            this.contract = contract;
 
             CreateInterface();
             LoadContractDetail();
@@ -144,7 +144,7 @@ namespace VisualProgrammingProject.Forms
         {
             try
             {
-                var c = ContractDAL.GetDetail(contractID);
+                var c = contract;
 
                 if (c == null)
                 {
@@ -202,6 +202,8 @@ namespace VisualProgrammingProject.Forms
             {
                 // Ưu tiên mở PDF trên máy nếu file còn tồn tại.
                 if (!string.IsNullOrWhiteSpace(pdfLocalPath) &&
+                    System.IO.Path.IsPathFullyQualified(pdfLocalPath) &&
+                    System.IO.Path.GetExtension(pdfLocalPath).Equals(".pdf", StringComparison.OrdinalIgnoreCase) &&
                     System.IO.File.Exists(pdfLocalPath))
                 {
                     Process.Start(new ProcessStartInfo
@@ -214,7 +216,7 @@ namespace VisualProgrammingProject.Forms
                 }
 
                 // Nếu không có file trên máy thì mở đường dẫn Google Drive.
-                if (!string.IsNullOrWhiteSpace(pdfDriveUrl))
+                if (Uri.TryCreate(pdfDriveUrl, UriKind.Absolute, out var url) && url.Scheme == "https" && url.Host == "drive.google.com")
                 {
                     Process.Start(new ProcessStartInfo
                     {

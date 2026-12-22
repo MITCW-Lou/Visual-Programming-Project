@@ -185,29 +185,7 @@ namespace VisualProgrammingProject.Forms
                 btnSign.Enabled = false;
                 btnSign.Text = "ĐANG XỬ LÝ...";
 
-                // Đường dẫn file credentials.json đặt cạnh file chạy chương trình.
-                string credentialsPath = System.IO.Path.Combine(
-                    AppDomain.CurrentDomain.BaseDirectory,
-                    "credentials.json"
-                );
-
-                // Thay chuỗi này bằng ID thư mục Google Drive thật của bạn.
-                string folderId = "1H0yYtxxsF3MkzrDNbfXNSV8-qZDBhQpL";
-
-                ContractPdfService pdfService =
-                    new ContractPdfService();
-
-                GoogleDriveService driveService =
-                    new GoogleDriveService(
-                        credentialsPath,
-                        folderId
-                    );
-
-                ContractSignatureService signatureService =
-                    new ContractSignatureService(
-                        pdfService,
-                        driveService
-                    );
+                var signatureService = new ContractSignatureService(new ContractPdfService(), null);
 
                 string pdfUrl =
                     await signatureService.SignContractAsync(

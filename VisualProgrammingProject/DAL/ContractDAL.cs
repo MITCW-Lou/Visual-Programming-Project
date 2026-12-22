@@ -33,7 +33,7 @@ namespace VisualProgrammingProject.DAL
             return table.AsEnumerable().Select(DtoMapper.ToTenantContract).ToList();
         }
 
-        public static ContractDetailDTO? GetDetail(int contractID)
+        public static ContractDetailDTO? GetDetail(int contractID, int? tenantId = null)
         {
             DataTable table = Database.GetData(@"
                 SELECT C.ContractID, R.RoomName, T.FullName, T.Phone, T.Email, T.CitizenID,
@@ -42,7 +42,8 @@ namespace VisualProgrammingProject.DAL
                 FROM Contracts C
                 INNER JOIN Rooms R ON C.RoomID = R.RoomID
                 INNER JOIN Tenants T ON C.TenantID = T.TenantID
-                WHERE C.ContractID = @ContractID",
+                WHERE C.ContractID = @ContractID AND (@tenant IS NULL OR C.TenantID=@tenant)",
+                new SqlParameter("@tenant", SqlDbType.Int) { Value = (object?)tenantId ?? DBNull.Value },
                 new SqlParameter("@ContractID", contractID));
 
             return table.Rows.Count == 0 ? null : DtoMapper.ToContractDetail(table.Rows[0]);
