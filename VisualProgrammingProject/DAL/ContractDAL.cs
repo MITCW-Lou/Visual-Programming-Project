@@ -51,8 +51,8 @@ namespace VisualProgrammingProject.DAL
         public static ContractSigningDTO? GetSigningInfo(int contractID, int tenantID)
         {
             DataTable table = Database.GetData(@"
-                SELECT C.ContractID, R.RoomName, T.FullName, C.StartDate, C.EndDate,
-                       C.RentPrice, C.SignatureStatus
+                SELECT C.ContractID, R.RoomName, T.FullName, T.DateOfBirth, T.CitizenID, T.Phone,
+                        C.StartDate, C.EndDate, C.RentPrice, C.SignatureStatus
                 FROM Contracts C
                 INNER JOIN Rooms R ON C.RoomID = R.RoomID
                 INNER JOIN Tenants T ON C.TenantID = T.TenantID

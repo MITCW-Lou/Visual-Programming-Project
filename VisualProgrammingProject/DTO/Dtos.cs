@@ -72,6 +72,9 @@ public class ContractSigningDTO
     public DateTime EndDate { get; set; }
     public decimal RentPrice { get; set; }
     public string SignatureStatus { get; set; } = "";
+    public DateTime? DateOfBirth { get; set; }
+    public string CitizenID { get; set; } = "";
+    public string Phone { get; set; } = "";
 }
 
 public class LoginUserDTO

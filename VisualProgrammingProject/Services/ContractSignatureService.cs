@@ -52,6 +52,7 @@ namespace VisualProgrammingProject.Services
                         T.Phone,
                         T.Email,
                         T.CitizenID,
+                        T.DateOfBirth,  
                         C.StartDate,
                         C.EndDate,
                         C.RentPrice,
@@ -89,7 +90,8 @@ namespace VisualProgrammingProject.Services
                     EndDate = Convert.ToDateTime(reader["EndDate"]),
                     RentPrice = Convert.ToDecimal(reader["RentPrice"]),
                     SignedBy = signedBy,
-                    SignedAt = DateTime.Now
+                    SignedAt = DateTime.Now,
+                    DateOfBirth = reader["DateOfBirth"] == DBNull.Value ? null : Convert.ToDateTime(reader["DateOfBirth"]),
                 };
             }
 
