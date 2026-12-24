@@ -14,7 +14,7 @@ namespace VisualProgrammingProject.Forms
     {
         private readonly int contractID;
 
-        private Label lblContractInfo = new Label();
+        private TextBox txtContract = new TextBox();
         private TextBox txtSignedBy = new TextBox();
         private CheckBox chkConfirm = new CheckBox();
         private Button btnSign = new Button();
@@ -33,7 +33,7 @@ namespace VisualProgrammingProject.Forms
         private void CreateInterface()
         {
             Text = "Xác nhận ký hợp đồng";
-            Size = new Size(650, 480);
+            Size = new Size(700, 720);
             StartPosition = FormStartPosition.CenterScreen;
             FormBorderStyle = FormBorderStyle.FixedSingle;
             MaximizeBox = false;
@@ -43,49 +43,43 @@ namespace VisualProgrammingProject.Forms
                 Text = "XÁC NHẬN HỢP ĐỒNG THUÊ PHÒNG",
                 Font = new Font("Arial", 16, FontStyle.Bold),
                 AutoSize = true,
-                Location = new Point(45, 25)
+                Location = new Point(45, 20)
             };
 
-            lblContractInfo.SetBounds(45, 85, 550, 120);
-            lblContractInfo.Font = new Font("Arial", 11);
-            lblContractInfo.Text = "Đang tải thông tin hợp đồng...";
+            txtContract.SetBounds(45, 70, 595, 360);
+            txtContract.Multiline = true;
+            txtContract.ReadOnly = true;
+            txtContract.ScrollBars = ScrollBars.Vertical;
+            txtContract.BackColor = Color.White;
+            txtContract.Font = new Font("Arial", 10.5f);
+            txtContract.Text = "Đang tải nội dung hợp đồng...";
 
             Label lblName = new Label
             {
-                Text = "Nhập họ và tên người thuê:",
-                Location = new Point(45, 225),
+                Text = "Nhập họ và tên người thuê (đúng như trong hợp đồng):",
+                Location = new Point(45, 445),
                 AutoSize = true,
                 Font = new Font("Arial", 10)
             };
 
-            txtSignedBy.SetBounds(45, 255, 540, 32);
+            txtSignedBy.SetBounds(45, 472, 595, 32);
             txtSignedBy.Font = new Font("Arial", 11);
 
-            chkConfirm.Text =
-                "Tôi xác nhận đã đọc và đồng ý với thông tin hợp đồng.";
-
-            chkConfirm.SetBounds(45, 310, 550, 30);
+            chkConfirm.Text = "Tôi xác nhận đã đọc và đồng ý với nội dung hợp đồng.";
+            chkConfirm.SetBounds(45, 520, 595, 30);
             chkConfirm.Font = new Font("Arial", 10);
 
             btnSign.Text = "XÁC NHẬN KÝ HỢP ĐỒNG";
-            btnSign.SetBounds(45, 365, 250, 40);
+            btnSign.SetBounds(45, 575, 250, 40);
             btnSign.BackColor = Color.LightGreen;
             btnSign.Click += BtnSign_Click;
 
             btnCancel.Text = "Hủy";
-            btnCancel.SetBounds(315, 365, 120, 40);
+            btnCancel.SetBounds(315, 575, 120, 40);
             btnCancel.Click += (s, e) => Close();
 
             Controls.AddRange(new Control[]
-            {
-                lblTitle,
-                lblContractInfo,
-                lblName,
-                txtSignedBy,
-                chkConfirm,
-                btnSign,
-                btnCancel
-            });
+            { lblTitle, txtContract, lblName, txtSignedBy, chkConfirm, btnSign, btnCancel });
         }
 
         private void LoadContractInfo()
@@ -116,14 +110,18 @@ namespace VisualProgrammingProject.Forms
 
                 string status = c.SignatureStatus;
 
-                lblContractInfo.Text =
-                    "Mã hợp đồng: " + c.ContractID + "\n" +
-                    "Phòng: " + c.RoomName + "\n" +
-                    "Người thuê: " + c.FullName + "\n" +
-                    "Ngày bắt đầu: " + c.StartDate.ToString("dd/MM/yyyy") + "\n" +
-                    "Ngày kết thúc: " + c.EndDate.ToString("dd/MM/yyyy") + "\n" +
-                    "Giá thuê: " + c.RentPrice.ToString("N0") + " VNĐ/tháng\n" +
-                    "Trạng thái xác nhận: " + status;
+                txtContract.Text = ContractTemplate.ToPlainText(ContractTemplate.Build(new ContractTextData
+                {
+                    ContractDate = DateTime.Today,
+                    TenantName = c.FullName,
+                    TenantBirth = c.DateOfBirth,
+                    TenantCitizenId = c.CitizenID,
+                    TenantPhone = c.Phone,
+                    RoomName = c.RoomName,
+                    StartDate = c.StartDate,
+                    EndDate = c.EndDate,
+                    RentPrice = c.RentPrice
+                }));
 
                 if (status != "Pending")
                 {
@@ -185,44 +183,23 @@ namespace VisualProgrammingProject.Forms
                 btnSign.Enabled = false;
                 btnSign.Text = "ĐANG XỬ LÝ...";
 
-                // Đường dẫn file credentials.json đặt cạnh file chạy chương trình.
-                string credentialsPath = System.IO.Path.Combine(
-                    AppDomain.CurrentDomain.BaseDirectory,
-                    "credentials.json"
-                );
+                var settings = DriveSettings.Load();
 
-                // Thay chuỗi này bằng ID thư mục Google Drive thật của bạn.
-                string folderId = "1H0yYtxxsF3MkzrDNbfXNSV8-qZDBhQpL";
-
-                ContractPdfService pdfService =
-                    new ContractPdfService();
-
+                ContractPdfService pdfService = new ContractPdfService();
                 GoogleDriveService driveService =
-                    new GoogleDriveService(
-                        credentialsPath,
-                        folderId
-                    );
-
+                    new GoogleDriveService(settings.CredentialsPath, settings.FolderId);
                 ContractSignatureService signatureService =
-                    new ContractSignatureService(
-                        pdfService,
-                        driveService
-                    );
+                    new ContractSignatureService(pdfService, driveService);
 
-                string pdfUrl =
-                    await signatureService.SignContractAsync(
-                        contractID,
-                        Session.TenantID.Value,
-                        txtSignedBy.Text.Trim()
-                    );
+                string pdfUrl = await signatureService.SignContractAsync(
+                    contractID, Session.TenantID.Value, txtSignedBy.Text.Trim());
 
                 MessageBox.Show(
-                    "Xác nhận hợp đồng thành công!\n\n" +
-                    "Đường dẫn PDF:\n" + pdfUrl,
-                    "Thành công",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Information
-                );
+                    "Xác nhận hợp đồng thành công!\nBản PDF đã được gửi lên Google Drive.\n\n" + pdfUrl,
+                    "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+                DialogResult = DialogResult.OK;
+                Close();
 
                 DialogResult = DialogResult.OK;
                 Close();
@@ -240,5 +217,7 @@ namespace VisualProgrammingProject.Forms
                 btnSign.Text = "XÁC NHẬN KÝ HỢP ĐỒNG";
             }
         }
+
+
     }
 }

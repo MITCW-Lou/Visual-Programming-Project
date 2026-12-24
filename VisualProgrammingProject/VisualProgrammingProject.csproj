@@ -27,4 +27,9 @@
     <Compile Update="Preview/DashboardView.cs"><SubType>UserControl</SubType></Compile>
     <Compile Update="Preview/RoomsView.cs"><SubType>UserControl</SubType></Compile>
   </ItemGroup>
+
+  <ItemGroup>
+	<None Update="drive.settings.json" CopyToOutputDirectory="PreserveNewest" Condition="Exists('drive.settings.json')" />
+	<None Update="credentials.json" CopyToOutputDirectory="PreserveNewest" Condition="Exists('credentials.json')" />
+  </ItemGroup>
 </Project>

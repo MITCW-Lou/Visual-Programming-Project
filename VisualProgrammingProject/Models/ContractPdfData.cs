@@ -25,5 +25,6 @@ namespace VisualProgrammingProject.Models
         public decimal RentPrice { get; set; }
         public string SignedBy { get; set; } = "";
         public DateTime SignedAt { get; set; }
+        public DateTime? DateOfBirth { get; set; }
     }
 }

@@ -1,5 +1,4 @@
-﻿
-using System;
+﻿using System;
 using System.IO;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
@@ -16,18 +15,28 @@ namespace VisualProgrammingProject.Services
                 throw new ArgumentNullException(nameof(data));
 
             QuestPDF.Settings.License = LicenseType.Community;
+            QuestPDF.Settings.UseSystemFonts = true;
 
             string folderPath = Path.Combine(
                 AppDomain.CurrentDomain.BaseDirectory,
-                "Contracts"
-            );
+                "Contracts");
 
             Directory.CreateDirectory(folderPath);
 
-            string filePath = Path.Combine(
-                folderPath,
-                $"HopDong_{data.ContractID}.pdf"
-            );
+            string filePath = Path.Combine(folderPath, $"HopDong_{data.ContractID}.pdf");
+
+            var blocks = ContractTemplate.Build(new ContractTextData
+            {
+                ContractDate = data.SignedAt,
+                TenantName = data.TenantName,
+                TenantBirth = data.DateOfBirth,
+                TenantCitizenId = data.CitizenID,
+                TenantPhone = data.Phone,
+                RoomName = data.RoomName,
+                StartDate = data.StartDate,
+                EndDate = data.EndDate,
+                RentPrice = data.RentPrice
+            });
 
             Document.Create(container =>
             {
@@ -35,46 +44,67 @@ namespace VisualProgrammingProject.Services
                 {
                     page.Size(PageSizes.A4);
                     page.Margin(40);
-                    page.DefaultTextStyle(x => x.FontSize(12));
+                    page.DefaultTextStyle(x => x.FontFamily("Arial").FontSize(11));
 
                     page.Content().Column(column =>
                     {
-                        column.Spacing(12);
+                        column.Spacing(3);
 
-                        column.Item()
-                            .AlignCenter()
-                            .Text("HOP DONG THUE PHONG")
-                            .Bold()
-                            .FontSize(22);
+                        foreach (var block in blocks)
+                        {
+                            switch (block.Kind)
+                            {
+                                case ContractBlockKind.National:
+                                    column.Item().AlignCenter().Text(block.Text).Bold();
+                                    break;
 
-                        column.Item().Text($"Ma hop dong: {data.ContractID}");
-                        column.Item().Text($"Nguoi thue: {data.TenantName}");
-                        column.Item().Text($"So dien thoai: {data.Phone}");
-                        column.Item().Text($"Email: {data.Email}");
-                        column.Item().Text($"CCCD: {data.CitizenID}");
-                        column.Item().Text($"Phong: {data.RoomName}");
+                                case ContractBlockKind.Title:
+                                    column.Item().PaddingVertical(8).AlignCenter()
+                                        .Text(block.Text).Bold().FontSize(15);
+                                    break;
 
-                        column.Item().Text(
-                            $"Ngay bat dau: {data.StartDate:dd/MM/yyyy}"
-                        );
+                                case ContractBlockKind.Heading:
+                                    column.Item().PaddingTop(4).Text(block.Text).Bold();
+                                    break;
 
-                        column.Item().Text(
-                            $"Ngay ket thuc: {data.EndDate:dd/MM/yyyy}"
-                        );
+                                case ContractBlockKind.Gap:
+                                    column.Item().Height(4);
+                                    break;
 
-                        column.Item().Text(
-                            $"Gia thue: {data.RentPrice:N0} VND/thang"
-                        );
+                                default:
+                                    column.Item().Text(block.Text);
+                                    break;
+                            }
+                        }
 
-                        column.Item().PaddingTop(20)
-                            .Text("XAC NHAN KY HOP DONG")
-                            .Bold();
+                        // ===== Khối chữ ký =====
+                        column.Item().PaddingTop(24).Row(row =>
+                        {
+                            row.RelativeItem().Column(c =>
+                            {
+                                c.Item().AlignCenter().Text("ĐẠI DIỆN BÊN A").Bold();
+                                c.Item().AlignCenter().Text("(Ký và ghi rõ họ tên)").Italic();
+                                c.Item().Height(70);
+                                c.Item().AlignCenter()
+                                    .Text(ContractTemplate.OwnerName.ToUpperInvariant());
+                            });
 
-                        column.Item().Text($"Nguoi xac nhan: {data.SignedBy}");
-
-                        column.Item().Text(
-                            $"Thoi gian xac nhan: {data.SignedAt:dd/MM/yyyy HH:mm:ss}"
-                        );
+                            row.RelativeItem().Column(c =>
+                            {
+                                c.Item().AlignCenter().Text("ĐẠI DIỆN BÊN B").Bold();
+                                c.Item().AlignCenter().Text("(Ký và ghi rõ họ tên)").Italic();
+                                c.Item().Height(14);
+                                c.Item().AlignCenter()
+                                    .Text($"Đã xác nhận điện tử: {data.SignedBy}")
+                                    .FontColor(Colors.Blue.Darken2);
+                                c.Item().AlignCenter()
+                                    .Text($"Lúc: {data.SignedAt:dd/MM/yyyy HH:mm:ss}")
+                                    .FontColor(Colors.Blue.Darken2);
+                                c.Item().Height(20);
+                                c.Item().AlignCenter()
+                                    .Text(data.TenantName.ToUpperInvariant());
+                            });
+                        });
                     });
                 });
             }).GeneratePdf(filePath);
